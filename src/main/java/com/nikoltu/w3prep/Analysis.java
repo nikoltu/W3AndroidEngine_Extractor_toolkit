@@ -27,6 +27,9 @@ public final class Analysis implements AutoCloseable {
 	}
 
 	public static Analysis open(final Path install) throws PackException {
+		if (OldInstall.isOldGame(install)) {
+			return openOldGame(install);
+		}
 		final String installed = GameInstall.readVersion(install);
 		if (isBeforeReforged(installed)) {
 			throw new PackException(PackException.Kind.UNKNOWN_FORMAT, "Game version " + installed
@@ -59,6 +62,24 @@ public final class Analysis implements AutoCloseable {
 				}
 			}
 		}
+	}
+
+	private static Analysis openOldGame(final Path install) throws PackException {
+		final MpqGameStorage storage = MpqGameStorage.open(install);
+		try {
+			return new Analysis(install, storage);
+		} catch (final IOException | RuntimeException e) {
+			storage.close();
+			throw new PackException(PackException.Kind.UNKNOWN_FORMAT,
+					"The game's archives could not be read (" + e.getClass().getSimpleName()
+							+ (e.getMessage() == null ? "" : ": " + e.getMessage()) + where(e) + "). Nothing was written.",
+					e);
+		}
+	}
+
+	/** True when the Classic package comes from an old install's MPQ archives. */
+	public boolean isOldGame() {
+		return this.storage instanceof MpqGameStorage;
 	}
 
 	static boolean isBeforeReforged(final String version) {

@@ -15,7 +15,8 @@ public final class Cli {
 
 	static final String USAGE = String.join(System.lineSeparator(),
 			AppInfo.NAME + " " + AppInfo.fullVersion() + ", command line", "",
-			"  --install <folder>   game install folder (default: found automatically)",
+			"  --install <folder>   game install folder (default: found automatically); an old game's folder with",
+			"                       war3.mpq (before 1.30) works too (experimental)",
 			"  --out <folder>       where packages go (default: Downloads)",
 			"  --melee              melee only, no campaign files",
 			"  --movies             include the movies, one width (default 1920)",

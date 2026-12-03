@@ -52,7 +52,9 @@ public final class ScreenshotHarness {
 		shoot(out, "1b-not-found", 620, () -> {
 			final ReadyScreen ready = new ReadyScreen();
 			ready.showInstallProblem(Paths.get("E:\\Games\\Downloads"),
-					"This folder has no .build.info. Pick the folder that contains Data and .build.info.", true);
+					"This folder has neither .build.info nor war3.mpq. Pick the Warcraft III folder: the one with Data "
+							+ "and .build.info, or an old one with war3.mpq.",
+					true);
 			return ready;
 		}, null);
 		final Progress progress = new Progress(1_900_000_000L, 21181, false);

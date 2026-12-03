@@ -142,13 +142,15 @@ public final class GameInstall {
 		if ((parent != null) && INNER_FOLDERS.contains(name.toLowerCase(Locale.ROOT)) && isInstall(parent)) {
 			return parent;
 		}
+		if (OldInstall.isOldGame(picked)) {
+			return picked;
+		}
 		if (hasOldArchives(picked)) {
 			throw new PackException(PackException.Kind.NOT_AN_INSTALL,
-					"This folder holds an older game version (MPQ files). This tool needs the current version, "
-							+ "which keeps its files in a Data folder.");
+					"This folder has MPQ files but no war3.mpq. Pick the Warcraft III folder that contains war3.mpq.");
 		}
-		throw new PackException(PackException.Kind.NOT_AN_INSTALL,
-				"This folder has no .build.info. Pick the folder that contains Data and .build.info.");
+		throw new PackException(PackException.Kind.NOT_AN_INSTALL, "This folder has neither .build.info nor war3.mpq. "
+				+ "Pick the Warcraft III folder: the one with Data and .build.info, or an old one with war3.mpq.");
 	}
 
 	private static boolean hasOldArchives(final Path folder) {
@@ -162,6 +164,13 @@ public final class GameInstall {
 	public static Map<String, String> snapshot(final Path install) throws IOException {
 		final Map<String, String> snapshot = new TreeMap<>();
 		addToSnapshot(snapshot, install, install.resolve(BUILD_INFO));
+		try (Stream<Path> files = Files.list(install)) {
+			for (final Path file : (Iterable<Path>) files::iterator) {
+				if (file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".mpq")) {
+					addToSnapshot(snapshot, install, file);
+				}
+			}
+		}
 		final Path config = install.resolve(DATA).resolve("config");
 		if (Files.isDirectory(config)) {
 			try (Stream<Path> files = Files.walk(config, 4)) {

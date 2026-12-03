@@ -136,7 +136,8 @@ public final class PackPlanner {
 		this.entries = entries;
 		this.gameVersion = gameVersion;
 		this.storage = storage;
-		this.locale = pickLocale(entries);
+		this.locale = (storage != null) && (storage.getLocale() != null) ? storage.getLocale().toLowerCase(Locale.ROOT)
+				: pickLocale(entries);
 		this.classicLayers = new String[] { ROOT, ROOT + "\\_deprecated.w3mod",
 				ROOT + "\\_locales\\" + this.locale + ".w3mod" };
 		this.classicLayerNames = new String[] { "root", "_deprecated", "_locales\\" + this.locale };
@@ -401,6 +402,9 @@ public final class PackPlanner {
 		}
 		marker.append("profile=").append(options.describe()).append('\n');
 		marker.append("locale=").append(displayLocale(this.locale)).append('\n');
+		if ((this.storage != null) && (this.storage.getSource() != null)) {
+			marker.append("source=").append(this.storage.getSource()).append('\n');
+		}
 		marker.append("entries=").append(entryCount).append('\n');
 		return marker.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
 	}

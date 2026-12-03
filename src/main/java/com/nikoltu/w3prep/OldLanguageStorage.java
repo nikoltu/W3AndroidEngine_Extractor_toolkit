@@ -30,6 +30,16 @@ public final class OldLanguageStorage implements GameStorage {
 	}
 
 	@Override
+	public String getLocale() {
+		return this.base.getLocale();
+	}
+
+	@Override
+	public String getSource() {
+		return this.base.getSource();
+	}
+
+	@Override
 	public List<StorageEntry> listEntries() throws IOException {
 		return this.base.listEntries();
 	}

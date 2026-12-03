@@ -25,7 +25,8 @@
 Warsmash reads the Classic game files from a folder. Those files only exist inside your own installed copy of
 Warcraft III (1.32 or newer, the Reforged storage). This tool takes out exactly the files Warsmash reads, about
 2.1 GB, and packs them into **one ZIP file** for an Android device. For the desktop build of Warsmash it can also
-write them as a plain folder.
+write them as a plain folder. An old game from before 1.30, which keeps its files in `war3.mpq`, works too
+(experimental, see [From an old game](#from-an-old-game-before-130)).
 
 ```mermaid
 flowchart LR
@@ -156,6 +157,23 @@ Next to the ZIP you then get:
 The folder is written beside its final place and only then put there, so a run that stops halfway keeps the earlier
 folder. The tool replaces only a folder it made itself.
 
+## From an old game (before 1.30)
+
+*(experimental)* A Warcraft III from before 1.30 keeps its files in `war3.mpq` and its sibling archives
+(`war3local.mpq`, `war3x.mpq`, `war3xlocal.mpq`, `war3patch.mpq`). Pick that game's folder with **Choose…**, or run
+the command line with `--install <folder>`. The tool merges the archives in the game's order and writes the same
+`w3-data-classic.zip`, which goes in with Import ZIP like any other.
+
+| | |
+| --- | --- |
+| **Game version** | From `game.dll` (1.27 and older) or `Warcraft III.exe` (1.28 and 1.29), written into the marker together with `source=mpq`. |
+| **Language** | From the game's `config.txt`, as for **Language from an old game**. |
+| **Maps** | The maps of the archives, and the Blizzard maps of the game's `Maps` folder: the maps directly in it and those in `FrozenThrone` and `Scenario`. Downloaded and your own maps are left out. |
+| **Not there** | The old games have no Reforged files: no `webui` scenes and art, no `_de`/`_hd` files, no movies in the archives. Graphics sets and language packs of the Reforged storage are not offered. |
+| **Size** | ~1.55 GB (1.29.2, English). |
+
+1.30 and 1.31 store their files like Reforged but in an older layout; they are not read yet.
+
 <details>
 <summary><b>Advanced options</b></summary>
 
@@ -180,7 +198,8 @@ Next to each ZIP the tool writes a `.manifest.json` with every file's size and c
 
 | Message | What to do |
 | --- | --- |
-| This folder has no .build.info | Pick the folder that contains `Data` and `.build.info`. |
+| This folder has neither .build.info nor war3.mpq | Pick the folder that contains `Data` and `.build.info`, or an old game's folder that contains `war3.mpq`. |
+| This folder has MPQ files but no war3.mpq | Pick the old game's main folder, the one with `war3.mpq`. |
 | Game version … is older than 1.32 | The tool reads the storage of 1.32 (Reforged) and newer. Update the game. |
 | Files could not be read | Let the game launcher finish updating, or run its Scan and Repair, then try again. |
 | The game was updated while packing | Let the update finish, then press **Try again**. |
@@ -219,6 +238,8 @@ Reforged-Extractor-cli [--install <folder>] [--out <folder>] [--melee] [--movies
 `--language esES` also makes the language pack `w3-data-lang-eses.zip` (see **Language packs** above); the run lists
 the other languages the install has downloaded (`also downloaded: …`). `--old-game <folder>` also makes the pack
 of **Language from an old game**; `--old-language` gives the old game's language when its `config.txt` names none.
+
+`--install` also takes an old game's folder with `war3.mpq` (see **From an old game**).
 
 `--dry-run` writes nothing. It lists what would be packed by folder and by layer, the language, and checks a
 sample of files, so the numbers can be compared with an earlier extraction. `--movie-width` picks a smaller copy of

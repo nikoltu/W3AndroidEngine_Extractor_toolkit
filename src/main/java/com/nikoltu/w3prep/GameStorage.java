@@ -11,6 +11,16 @@ public interface GameStorage extends Closeable {
 
 	byte[] read(String path) throws IOException;
 
+	/** The language of the Classic files ("esES") when the storage knows it better than its file paths tell. */
+	default String getLocale() {
+		return null;
+	}
+
+	/** What the files were read from when not the current game's storage ("mpq"), for the package marker; or null. */
+	default String getSource() {
+		return null;
+	}
+
 	default List<String> getUnreadableNames() {
 		return java.util.Collections.emptyList();
 	}

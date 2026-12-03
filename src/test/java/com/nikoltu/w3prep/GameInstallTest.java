@@ -50,9 +50,11 @@ class GameInstallTest {
 		final Path empty = Files.createDirectories(this.temp.resolve("empty"));
 		assertTrue(assertThrows(PackException.class, () -> GameInstall.resolve(empty)).getMessage()
 				.contains("Data and .build.info"));
-		Files.writeString(empty.resolve("War3.mpq"), "old");
+		Files.writeString(empty.resolve("War3Patch.mpq"), "old");
 		assertTrue(assertThrows(PackException.class, () -> GameInstall.resolve(empty)).getMessage()
-				.contains("older game version"));
+				.contains("no war3.mpq"));
+		Files.writeString(empty.resolve("War3.mpq"), "old");
+		assertEquals(empty, GameInstall.resolve(empty));
 	}
 
 	@Test

@@ -123,6 +123,72 @@ public final class OldInstall implements OldFiles, Closeable {
 		if (index < 0) {
 			throw new IOException("not in the old install");
 		}
+		return readFrom(index, path);
+	}
+
+	/** True for a folder that holds war3.mpq, the archive every old install has. */
+	public static boolean isOldGame(final Path folder) {
+		try (DirectoryStream<Path> children = Files.newDirectoryStream(folder)) {
+			for (final Path child : children) {
+				if ("war3.mpq".equals(child.getFileName().toString().toLowerCase(Locale.ROOT))) {
+					return true;
+				}
+			}
+		} catch (final IOException e) {
+			return false;
+		}
+		return false;
+	}
+
+	/**
+	 * Every file of the archives with its size, by lower case path; a later archive's file replaces an earlier one's,
+	 * as in the game. MPQ archives keep no names, only hashes, so the names come from each archive's (listfile).
+	 */
+	public Map<String, OldFile> listFiles() throws IOException {
+		final Map<String, OldFile> files = new HashMap<>();
+		for (int index = 0; index < this.archives.size(); index++) {
+			final String list;
+			try {
+				list = new String(readFrom(index, "(listfile)"), StandardCharsets.ISO_8859_1);
+			} catch (final IOException e) {
+				throw new IOException("archive " + (index + 1) + " has no list of its files", e);
+			}
+			for (final String line : list.split("[\r\n;]+")) {
+				final String name = line.trim().replace('/', '\\');
+				if (name.isEmpty() || name.startsWith("(")) {
+					continue;
+				}
+				try {
+					this.archives.get(index).lookupHash(new HashLookup(name));
+					// The size of the archive the game reads it from, which may not list it.
+					files.put(name.toLowerCase(Locale.ROOT), new OldFile(name, size(name)));
+				} catch (final MPQException e) {
+					// listed but not stored in this archive
+				}
+			}
+		}
+		return files;
+	}
+
+	public static final class OldFile {
+		private final String name;
+		private final long size;
+
+		OldFile(final String name, final long size) {
+			this.name = name;
+			this.size = size;
+		}
+
+		public String getName() {
+			return this.name;
+		}
+
+		public long getSize() {
+			return this.size;
+		}
+	}
+
+	private byte[] readFrom(final int index, final String path) throws IOException {
 		try {
 			final ArchivedFile file = this.archives.get(index).lookupHash2(new HashLookup(path.replace('/', '\\')));
 			try (ArchivedFileStream stream = new ArchivedFileStream(this.channels.get(index), this.extractor, file)) {
