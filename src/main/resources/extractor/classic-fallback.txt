@@ -1,6 +1,6 @@
 # Graphics package files the Classic data resolves to: Classic graphics fall back to these when the
 # Classic layers lack a file (skin rows without a Classic file, weather and spawn models, aliased textures,
-# cinematic heroes), and the Reforged cinematic panel art. The textures and spawned models of the listed
+# cinematic heroes), the Reforged cinematic panel art and the Reforged cancel button of a closed lobby slot. The textures and spawned models of the listed
 # models are added when packing. Paths below war3.w3mod; one per line.
 _de.w3mod/abilities/spells/human/bladedance/bladedancecaster.mdx
 _de.w3mod/abilities/spells/human/bladedance/bladedancetarget.mdx
@@ -197,6 +197,7 @@ _de.w3mod/units/orc/herotaurenchieftaincin/herotaurenchieftaincin_portrait.mdx
 _de.w3mod/units/undead/herolichcin/herolich_v1_portrait.mdx
 _de.w3mod/units/undead/herolichcin/herolichcin.mdx
 _de.w3mod/units/undead/herolichcin/herolichcin_portrait.mdx
+_hd.w3mod/replaceabletextures/commandbuttons/btncancel.dds
 _hd.w3mod/ui/widgets/escmenu/default/cinematic-panel-background.dds
 _hd.w3mod/ui/widgets/escmenu/human/human-cinematic-border.dds
 _hd.w3mod/ui/widgets/escmenu/nightelf/nightelf-cinematic-border.dds

@@ -206,12 +206,22 @@ class PackPlannerTest {
 				.add("war3.w3mod\\webui\\loadingscreen\\campaign\\crests\\wc3_map_raceicon_orc.png", "f")
 				.add("war3.w3mod\\webui\\loadingscreen\\campaign\\roc_credits.jpg", "g")
 				.add("war3.w3mod\\webui\\doors\\doors_left.png", "h")
-				.add("war3.w3mod\\webui\\credits\\a.png", "i");
+				.add("war3.w3mod\\webui\\credits\\a.png", "i")
+				.add("war3.w3mod\\webui\\ranked\\pm_icon_victory.png", "j")
+				.add("war3.w3mod\\webui\\ranked\\rankedbadge_gold.png", "k")
+				.add("war3.w3mod\\webui\\ranked\\badges\\b1.png", "l")
+				.add("war3.w3mod\\webui\\scorescreen\\random-hd.png", "m")
+				.add("war3.w3mod\\webui\\profile\\a.png", "n");
 		final Map<String, PlanEntry> full = byPath(classic(storage, PackOptions.defaults()));
 		assertTrue(full.containsKey("webui/portraits/p001.png"));
 		assertTrue(full.containsKey("webui/baseframes/war3_stone_bg_landscape_4k.png"));
 		assertTrue(full.containsKey("webui/icons/versus/orc-icon-resting.png"));
-		assertFalse(full.containsKey("webui/icons/versus/orc-icon-hover.png"));
+		assertTrue(full.containsKey("webui/icons/versus/orc-icon-hover.png"));
+		assertTrue(full.containsKey("webui/ranked/pm_icon_victory.png"));
+		assertFalse(full.containsKey("webui/ranked/rankedbadge_gold.png"));
+		assertFalse(full.containsKey("webui/ranked/badges/b1.png"));
+		assertTrue(full.containsKey("webui/scorescreen/random-hd.png"));
+		assertTrue(full.containsKey("webui/profile/a.png"));
 		assertTrue(full.containsKey("webui/loadingscreen/loadscreen_dragonlineart.png"));
 		assertTrue(full.containsKey("webui/loadingscreen/campaign/crests/wc3_map_raceicon_orc.png"));
 		assertTrue(full.containsKey("webui/loadingscreen/campaign/roc_credits.jpg"));

@@ -29,8 +29,8 @@ public final class PackPlanner {
 	private static final List<String> MENU_SCENES = Arrays.asList("mainmenu", "mainmenu_tft", "roc_prologue",
 			"roc_human", "roc_undead", "roc_orc", "roc_nightelf", "tft_nightelf", "tft_human", "tft_undead", "tft_orc");
 	/**
-	 * The webui files the engine and its launchers load: the Reforged launcher skin, the Reforged loading screen and
-	 * the profile portraits. The rest of webui is the Battle.net web client.
+	 * The webui files the engine and its launchers load: the Reforged launcher skin, the Reforged loading screen, the
+	 * profile portraits and the match result icons. The rest of webui is the Battle.net web client.
 	 */
 	private static final Set<String> WEBUI_FILES = new HashSet<>(Arrays.asList("webui\\common\\homescreen.jpg",
 			"webui\\common\\wc3tft-logo.png", "webui\\common\\wc3roc-logo.png",
@@ -43,20 +43,25 @@ public final class PackPlanner {
 			"webui\\widgets\\buttons\\checkbox-unchecked.png",
 			"webui\\widgets\\buttons\\war3_button_frame_end_left_alt.png",
 			"webui\\widgets\\buttons\\war3_button_frame_end_right_alt.png",
-			"webui\\widgets\\playerwidget\\portrait_frame_hover_4k.png",
-			"webui\\widgets\\playerwidget\\portrait_frame_large.png", "webui\\widgets\\slider\\war3_slider_normal_4k.png",
+			"webui\\widgets\\slider\\war3_slider_normal_4k.png",
 			"webui\\widgets\\textfields\\war3_text_normal_4k.png",
 			"webui\\social\\clan\\clan_settings_members_playerrow_bg.png", "webui\\modal\\errormodal\\error_icon.png",
 			"webui\\campaign\\campaign-select-border.png", "webui\\campaign\\campaign-select-border_hover.png",
-			"webui\\campaign\\campaign-mission-checkmark.png", "webui\\icons\\versus\\human-icon-resting.png",
-			"webui\\icons\\versus\\orc-icon-resting.png", "webui\\icons\\versus\\undead-icon-resting.png",
-			"webui\\icons\\versus\\nightelf-icon-resting.png", "webui\\icons\\versus\\random-icon-resting.png",
+			"webui\\campaign\\campaign-mission-checkmark.png", "webui\\ranked\\pm_icon_victory.png",
+			"webui\\ranked\\pm_icon_defeat.png", "webui\\ranked\\pm_icon_frame.png",
+			"webui\\ranked\\pm_complete_arrow.png", "webui\\ranked\\pm_incomplete_arrow.png",
 			"webui\\loadingscreen\\betaloading_screen_v2.jpg", "webui\\loadingscreen\\loadscreen_dragonlineart.png",
 			"webui\\loadingscreen\\loadscreen_mapframe.png", "webui\\loadingscreen\\top_center_goth_piece.png",
 			"webui\\loadingscreen\\bottom_center_goth_piece.png", "webui\\loadingscreen\\loading-bar-4k.png",
 			"webui\\loadingscreen\\loadingscreen-fill-flat.png", "webui\\loadingscreen\\loadingscreen-bar-endcap_4k.png"));
+	/**
+	 * Also the player profile, score screen and lobby art. The ranked badges and their animation (about 37 MB) are
+	 * left out: only ranked matchmaking shows them.
+	 */
 	private static final List<String> WEBUI_FOLDERS = Arrays.asList("webui\\portraits\\",
-			"webui\\loadingscreen\\campaign\\crests\\");
+			"webui\\loadingscreen\\campaign\\crests\\", "webui\\profile\\", "webui\\scorescreen\\",
+			"webui\\widgets\\playerwidget\\", "webui\\icons\\versus\\", "webui\\ranked\\bronzeicons\\",
+			"webui\\ranked\\progressbar\\");
 	/** The Classic campaigns' mission pictures, for the launcher's mission list and the loading screen. */
 	private static final List<String> WEBUI_CAMPAIGN = Arrays.asList("webui\\loadingscreen\\campaign\\roc\\",
 			"webui\\loadingscreen\\campaign\\tft\\", "webui\\loadingscreen\\campaign\\roc_credits.jpg");
