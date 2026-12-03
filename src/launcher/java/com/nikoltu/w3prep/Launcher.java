@@ -9,7 +9,7 @@ import javax.swing.JOptionPane;
 
 public final class Launcher {
 	static final int REQUIRED_JAVA = 17;
-	static final String RELEASES = "https://github.com/nikoltu/W3-Android-prep-tool/releases/latest";
+	static final String RELEASES = "https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit/releases/latest";
 
 	private Launcher() {
 	}
