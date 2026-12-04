@@ -100,6 +100,8 @@ public class TVFSDecoder {
 		return node;
 	}
 
+	private static final int WRITE_SUPPORT = 0x2;
+
 	private StorageReference[] getFileReferences(final int fileOffset) throws MalformedCASCStructureException {
 		if (fileOffset > logicalBuffer.limit()) {
 			throw new MalformedCASCStructureException("logical offset beyond file reference chunk");
@@ -129,14 +131,17 @@ public class TVFSDecoder {
 					storageBuffer.get(encodingKeyDecoder);
 
 					final int physicalSize = storageBuffer.getInt();
-					storageBuffer.get();
+					// The ESpec index is there only with write support; 1.30 (flags 8) stores 17-byte entries.
+					if ((flags & WRITE_SUPPORT) != 0) {
+						storageBuffer.get();
+					}
 					final int actualSize = storageBuffer.getInt();
 
 					final StorageReference reference = new StorageReference(offset, size, new Key(encodingKeyDecoder),
 							physicalSize, actualSize);
 					references[i] = reference;
 				} catch (final BufferUnderflowException e) {
-					throw new MalformedCASCStructureException("storage goes out of bounds");
+					throw new MalformedCASCStructureException("storage goes out of bounds (TVFS flags " + flags + ")");
 				}
 			}
 		} catch (final BufferUnderflowException e) {
