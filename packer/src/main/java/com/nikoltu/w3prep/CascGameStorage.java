@@ -37,6 +37,11 @@ public final class CascGameStorage implements GameStorage {
 		return (value == null) || value.isEmpty() ? "unknown" : value;
 	}
 
+	/** A field of the install's active build record (".build.info"), or null. */
+	String buildInfoField(final String name) {
+		return SourceCheck.activeField(this.casc.getBuildInfo(), name);
+	}
+
 	@Override
 	public String getVersion() {
 		return this.version;

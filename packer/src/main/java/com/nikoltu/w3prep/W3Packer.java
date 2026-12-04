@@ -152,6 +152,46 @@ public final class W3Packer {
 		return written;
 	}
 
+	/** What a launch finds at a pointer: the game as it was, updated by its launcher, gone, or no pointer. */
+	public enum PointerState {
+		OK, UPDATED, MOVED, BROKEN
+	}
+
+	/**
+	 * What the launcher shows about the game, from its indexes alone (seconds): version, language, edition, graphics
+	 * sets, sizes and problems. A CASC game (1.30 and newer) is used in place, so this, {@link #verify} and
+	 * {@link #writePointer} are all an import does for it.
+	 */
+	public static SourceInfo describe(final Source source) throws IOException {
+		return SourceCheck.describe(source.getStorage());
+	}
+
+	/** Reads the game's files with their hashes, as many as the level asks; see {@link Verification.Level}. */
+	public static Verification verify(final Source source, final Verification.Level level, final Progress progress)
+			throws IOException, PackCancelledException {
+		return SourceCheck.verify(source.getStorage(), level, progress);
+	}
+
+	/**
+	 * Writes "w3-package.txt" with kind=pointer into the target folder: where the CASC game is and what it held when
+	 * checked. Nothing else is written; the engine reads the game in place.
+	 */
+	public static void writePointer(final Source source, final SourceInfo info, final Verification verification,
+			final Path target) throws IOException {
+		if (!"casc".equals(info.getKind()) || (source.getFolder() == null)) {
+			throw new IllegalArgumentException("A pointer is written for a CASC game with a folder path only.");
+		}
+		SourceCheck.writePointer(info, verification, source.getFolder(), target);
+	}
+
+	/**
+	 * The cheap check at each launch: reads only the pointer and the game's ".build.info". UPDATED means the game
+	 * launcher changed the game since; describe and verify it again (QUICK), then write the pointer again.
+	 */
+	public static PointerState checkPointer(final Path target) {
+		return SourceCheck.checkPointer(target);
+	}
+
 	/** Puts the finished package in place of the target; the old data is removed only after the swap. */
 	public static void commit(final Path target) throws IOException {
 		FolderWriter.commit(target);
