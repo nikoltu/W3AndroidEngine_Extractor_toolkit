@@ -1,8 +1,6 @@
 package com.nikoltu.w3prep;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * An old install (before 1.30) read as if it were the current game's storage: the files of its MPQ archives, merged
@@ -28,7 +25,8 @@ public final class MpqGameStorage implements GameStorage {
 	private final OldInstall install;
 	private final String version;
 	private final String locale;
-	private final Map<String, Path> looseMaps = new HashMap<>();
+	/** A loose map's storage path to its folder and file name. */
+	private final Map<String, LooseFile> looseMaps = new HashMap<>();
 
 	private MpqGameStorage(final OldInstall install, final String version) {
 		this.install = install;
@@ -37,8 +35,16 @@ public final class MpqGameStorage implements GameStorage {
 	}
 
 	public static MpqGameStorage open(final Path folder) throws PackException {
+		return open(FolderAccess.of(folder));
+	}
+
+	public static MpqGameStorage open(final FolderAccess folder) throws PackException {
 		final OldInstall install = OldInstall.open(folder);
 		return new MpqGameStorage(install, readVersion(folder));
+	}
+
+	OldInstall getInstall() {
+		return this.install;
 	}
 
 	@Override
@@ -63,20 +69,35 @@ public final class MpqGameStorage implements GameStorage {
 			entries.add(new StorageEntry(PackPlanner.ROOT + "\\" + file.getName(), file.getSize(), true));
 		}
 		this.looseMaps.clear();
-		final Path maps = child(this.install.getFolder(), "maps");
-		if (maps != null) {
-			try (Stream<Path> files = Files.walk(maps)) {
-				for (final Path file : (Iterable<Path>) files::iterator) {
-					final String relative = maps.relativize(file).toString().replace('/', '\\');
-					if (Files.isRegularFile(file) && isShippedMap(relative)) {
-						final String path = PackPlanner.ROOT + "\\maps\\" + relative;
-						this.looseMaps.put(path, file);
-						entries.add(new StorageEntry(path, Files.size(file), true));
-					}
-				}
-			}
+		final FolderAccess.Child maps = this.install.getAccess().child("maps");
+		if ((maps != null) && maps.isFolder()) {
+			addMaps(this.install.getAccess().folder(maps.getName()), "", entries);
 		}
 		return entries;
+	}
+
+	private void addMaps(final FolderAccess folder, final String relativeFolder, final List<StorageEntry> entries)
+			throws IOException {
+		for (final FolderAccess.Child child : folder.children()) {
+			final String relative = relativeFolder + child.getName();
+			if (child.isFolder()) {
+				addMaps(folder.folder(child.getName()), relative + "\\", entries);
+			} else if (isShippedMap(relative)) {
+				final String path = PackPlanner.ROOT + "\\maps\\" + relative;
+				this.looseMaps.put(path, new LooseFile(folder, child.getName()));
+				entries.add(new StorageEntry(path, child.getSize(), true));
+			}
+		}
+	}
+
+	private static final class LooseFile {
+		final FolderAccess folder;
+		final String name;
+
+		LooseFile(final FolderAccess folder, final String name) {
+			this.folder = folder;
+			this.name = name;
+		}
 	}
 
 	static boolean isShippedMap(final String relative) {
@@ -90,9 +111,9 @@ public final class MpqGameStorage implements GameStorage {
 
 	@Override
 	public byte[] read(final String path) throws IOException {
-		final Path map = this.looseMaps.get(path);
+		final LooseFile map = this.looseMaps.get(path);
 		if (map != null) {
-			return Files.readAllBytes(map);
+			return readAll(map.folder, map.name);
 		}
 		if (!path.startsWith(PackPlanner.ROOT + "\\")) {
 			throw new IOException("not in the file list");
@@ -100,15 +121,22 @@ public final class MpqGameStorage implements GameStorage {
 		return this.install.read(path.substring(PackPlanner.ROOT.length() + 1));
 	}
 
-	/** The version of the first version file found, as "1.29.2.9231", or "unknown". */
+	/**
+	 * The version of the first version file found, as "1.29.2.9231"; for a Mac install, whose programs are not Windows
+	 * ones, the version its application bundle names; else "unknown".
+	 */
 	static String readVersion(final Path folder) {
+		return readVersion(FolderAccess.of(folder));
+	}
+
+	static String readVersion(final FolderAccess folder) {
 		for (final String name : VERSION_FILES) {
-			final Path file = child(folder, name);
-			if (file == null) {
-				continue;
-			}
 			try {
-				final String version = fileVersion(Files.readAllBytes(file));
+				final FolderAccess.Child file = folder.child(name);
+				if ((file == null) || file.isFolder()) {
+					continue;
+				}
+				final String version = fileVersion(readAll(folder, file.getName()));
 				if (version != null) {
 					return version;
 				}
@@ -116,7 +144,56 @@ public final class MpqGameStorage implements GameStorage {
 				// try the next file
 			}
 		}
-		return "unknown";
+		final String macVersion = macVersion(folder);
+		return macVersion != null ? macVersion : "unknown";
+	}
+
+	private static String macVersion(final FolderAccess folder) {
+		try {
+			for (final FolderAccess.Child child : folder.children()) {
+				if (!child.isFolder() || !child.getName().toLowerCase(Locale.ROOT).endsWith(".app")) {
+					continue;
+				}
+				final FolderAccess contents = folder.folder(child.getName()).folder("Contents");
+				final String version = plistVersion(
+						new String(readAll(contents, "Info.plist"), java.nio.charset.StandardCharsets.UTF_8));
+				if (version != null) {
+					return version;
+				}
+			}
+		} catch (final IOException | RuntimeException e) {
+			// no bundle that names a version
+		}
+		return null;
+	}
+
+	/** The bundle's version from an XML Info.plist, preferring the full CFBundleVersion ("1.27.0.52240"). */
+	static String plistVersion(final String plist) {
+		for (final String key : Arrays.asList("CFBundleVersion", "CFBundleShortVersionString")) {
+			final java.util.regex.Matcher matcher = java.util.regex.Pattern
+					.compile("<key>" + key + "</key>\\s*<string>\\s*(1\\.\\d+(?:\\.\\d+)*)\\s*</string>")
+					.matcher(plist);
+			if (matcher.find()) {
+				return matcher.group(1);
+			}
+		}
+		return null;
+	}
+
+	static byte[] readAll(final FolderAccess folder, final String name) throws IOException {
+		try (java.nio.channels.SeekableByteChannel channel = folder.open(name)) {
+			final long size = channel.size();
+			if (size > Integer.MAX_VALUE) {
+				throw new IOException(name + " is too large");
+			}
+			final java.nio.ByteBuffer buffer = java.nio.ByteBuffer.allocate((int) size);
+			while (buffer.hasRemaining()) {
+				if (channel.read(buffer) < 0) {
+					throw new IOException(name + " ended early");
+				}
+			}
+			return buffer.array();
+		}
 	}
 
 	/** The file version of a Windows program's fixed version block, which starts with the signature FEEF04BD. */
@@ -135,20 +212,6 @@ public final class MpqGameStorage implements GameStorage {
 	private static long uint(final byte[] bytes, final int at) {
 		return (bytes[at] & 0xFFL) | ((bytes[at + 1] & 0xFFL) << 8) | ((bytes[at + 2] & 0xFFL) << 16)
 				| ((bytes[at + 3] & 0xFFL) << 24);
-	}
-
-	/** The child of this name in any letter case, or null. */
-	private static Path child(final Path folder, final String lowerCaseName) {
-		try (DirectoryStream<Path> children = Files.newDirectoryStream(folder)) {
-			for (final Path child : children) {
-				if (lowerCaseName.equals(child.getFileName().toString().toLowerCase(Locale.ROOT))) {
-					return child;
-				}
-			}
-		} catch (final IOException e) {
-			return null;
-		}
-		return null;
 	}
 
 	@Override

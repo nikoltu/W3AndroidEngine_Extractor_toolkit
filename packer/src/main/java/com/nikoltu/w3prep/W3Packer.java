@@ -2,7 +2,6 @@ package com.nikoltu.w3prep;
 
 import java.io.Closeable;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -22,15 +21,20 @@ public final class W3Packer {
 
 	/** The user's game: an old game's folder with war3.mpq (1.00–1.29) or a Reforged install with .build.info. */
 	public static final class Source implements Closeable {
-		private final Path folder;
+		private final FolderAccess folder;
 		private final GameStorage storage;
 
-		Source(final Path folder, final GameStorage storage) {
+		Source(final FolderAccess folder, final GameStorage storage) {
 			this.folder = folder;
 			this.storage = storage;
 		}
 
+		/** The game's folder as a path, or null when it was opened through a document tree. */
 		public Path getFolder() {
+			return this.folder.toPath();
+		}
+
+		public FolderAccess getAccess() {
 			return this.folder;
 		}
 
@@ -60,6 +64,14 @@ public final class W3Packer {
 	}
 
 	public static Source open(final Path folder) throws PackException, IOException {
+		return open(FolderAccess.of(folder));
+	}
+
+	/**
+	 * Opens a game through any folder access, such as a picked document tree on Android. An old game (MPQ) is read
+	 * through the access alone; a Reforged install needs a folder with a path.
+	 */
+	public static Source open(final FolderAccess folder) throws PackException, IOException {
 		final GameStorage storage = openStorage(folder);
 		try {
 			storage.listEntries();
@@ -70,12 +82,19 @@ public final class W3Packer {
 		return new Source(folder, storage);
 	}
 
-	private static GameStorage openStorage(final Path folder) throws PackException, IOException {
+	private static GameStorage openStorage(final FolderAccess folder) throws PackException, IOException {
 		if (OldInstall.isOldGame(folder)) {
 			return MpqGameStorage.open(folder);
 		}
-		if (Files.isRegularFile(folder.resolve(".build.info"))) {
-			return new CascGameStorage(folder);
+		final FolderAccess.Child buildInfo = folder.child(".build.info");
+		if ((buildInfo != null) && !buildInfo.isFolder()) {
+			final Path path = folder.toPath();
+			if (path == null) {
+				throw new PackException(PackException.Kind.NOT_AN_INSTALL,
+						"This is a Reforged install. It is read in place from its folder path, not through a picked "
+								+ "folder.");
+			}
+			return new CascGameStorage(path);
 		}
 		throw new PackException(PackException.Kind.NOT_AN_INSTALL,
 				"This folder has neither war3.mpq nor .build.info. Pick the Warcraft III folder.");
@@ -121,7 +140,7 @@ public final class W3Packer {
 			if (firstTaken.compareAndSet(false, true)) {
 				return new Borrowed(source.getStorage());
 			}
-			final GameStorage storage = openStorage(source.getFolder());
+			final GameStorage storage = openStorage(source.getAccess());
 			storage.listEntries();
 			return storage;
 		};

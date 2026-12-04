@@ -8,10 +8,7 @@ import java.io.InputStreamReader;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -42,23 +39,29 @@ public final class OldInstall implements OldFiles, Closeable {
 	private static final Pattern BATTLE_NET_LANGUAGE = Pattern
 			.compile("(?is)\\[battle\\.net\\][^\\[]*?langid\\s*=\\s*'([a-z]{4})'");
 
-	private final Path folder;
+	private final FolderAccess folder;
 	private final List<SeekableByteChannel> channels = new ArrayList<>();
 	private final List<MPQArchive> archives = new ArrayList<>();
 	private final ArchivedFileExtractor extractor = new ArchivedFileExtractor();
+	private final List<String> archiveNames = new ArrayList<>();
 
-	private OldInstall(final Path folder) {
+	private OldInstall(final FolderAccess folder) {
 		this.folder = folder;
 	}
 
 	public static OldInstall open(final Path folder) throws PackException {
-		final Map<String, Path> found = new HashMap<>();
-		try (DirectoryStream<Path> children = Files.newDirectoryStream(folder)) {
-			for (final Path child : children) {
-				found.put(child.getFileName().toString().toLowerCase(Locale.ROOT), child);
+		return open(FolderAccess.of(folder));
+	}
+
+	public static OldInstall open(final FolderAccess folder) throws PackException {
+		final Map<String, String> found = new HashMap<>();
+		try {
+			for (final FolderAccess.Child child : folder.children()) {
+				found.put(child.getName().toLowerCase(Locale.ROOT), child.getName());
 			}
 		} catch (final IOException e) {
-			throw new PackException(PackException.Kind.OLD_INSTALL, "The folder " + folder + " could not be read.", e);
+			throw new PackException(PackException.Kind.OLD_INSTALL,
+					"The folder " + folder.describe() + " could not be read.", e);
 		}
 		if (!found.containsKey("war3.mpq")) {
 			throw new PackException(PackException.Kind.OLD_INSTALL, found.containsKey(".build.info")
@@ -70,23 +73,34 @@ public final class OldInstall implements OldFiles, Closeable {
 		final OldInstall install = new OldInstall(folder);
 		try {
 			for (final String name : ARCHIVES) {
-				final Path archive = found.get(name);
+				final String archive = found.get(name);
 				if (archive != null) {
-					final SeekableByteChannel channel = Files.newByteChannel(archive, StandardOpenOption.READ);
+					final SeekableByteChannel channel = folder.open(archive);
 					install.channels.add(channel);
 					install.archives.add(new MPQArchive(channel));
+					install.archiveNames.add(name);
 				}
 			}
 			return install;
 		} catch (final IOException | MPQException | RuntimeException e) {
 			install.close();
-			throw new PackException(PackException.Kind.OLD_INSTALL, "The archives in " + folder
+			throw new PackException(PackException.Kind.OLD_INSTALL, "The archives in " + folder.describe()
 					+ " could not be read (" + e.getClass().getSimpleName() + "). Nothing was written.", e);
 		}
 	}
 
+	/** The install's folder as a path, or null when it was opened through a document tree. */
 	public Path getFolder() {
+		return this.folder.toPath();
+	}
+
+	public FolderAccess getAccess() {
 		return this.folder;
+	}
+
+	/** True when the Frozen Throne's archive is there. */
+	public boolean hasFrozenThrone() {
+		return this.archiveNames.contains("war3x.mpq");
 	}
 
 	/** The index of the archive that gives this file, or -1. */
@@ -132,16 +146,16 @@ public final class OldInstall implements OldFiles, Closeable {
 
 	/** True for a folder that holds war3.mpq, the archive every old install has. */
 	public static boolean isOldGame(final Path folder) {
-		try (DirectoryStream<Path> children = Files.newDirectoryStream(folder)) {
-			for (final Path child : children) {
-				if ("war3.mpq".equals(child.getFileName().toString().toLowerCase(Locale.ROOT))) {
-					return true;
-				}
-			}
+		return isOldGame(FolderAccess.of(folder));
+	}
+
+	public static boolean isOldGame(final FolderAccess folder) {
+		try {
+			final FolderAccess.Child archive = folder.child("war3.mpq");
+			return (archive != null) && !archive.isFolder();
 		} catch (final IOException e) {
 			return false;
 		}
-		return false;
 	}
 
 	/**

@@ -50,6 +50,68 @@ class MpqGameStorageTest {
 	}
 
 	@Test
+	void aMacInstallNamesItsVersionInTheBundle() throws Exception {
+		final String plist = "<?xml version=\"1.0\"?>\n<plist><dict>\n<key>CFBundleShortVersionString</key>\n"
+				+ "<string>1.27.0</string>\n<key>CFBundleVersion</key>\n<string>1.27.0.52240</string>\n</dict></plist>";
+		assertEquals("1.27.0.52240", MpqGameStorage.plistVersion(plist));
+		assertEquals("1.24.4",
+				MpqGameStorage.plistVersion("<key>CFBundleShortVersionString</key><string>1.24.4</string>"));
+		assertNull(MpqGameStorage.plistVersion("<key>CFBundleVersion</key><string>52240</string>"));
+		final Path contents = Files.createDirectories(this.temp.resolve("Warcraft III.app").resolve("Contents"));
+		Files.write(contents.resolve("Info.plist"), plist.getBytes(StandardCharsets.UTF_8));
+		assertEquals("1.27.0.52240", MpqGameStorage.readVersion(withoutPath(this.temp)));
+	}
+
+	@Test
+	void anOldGameIsFoundThroughAFolderWithoutAPath() throws Exception {
+		assertFalse(OldInstall.isOldGame(withoutPath(this.temp)));
+		Files.createDirectories(this.temp.resolve("War3.mpq"));
+		assertFalse(OldInstall.isOldGame(withoutPath(this.temp)), "a folder of that name is no archive");
+		Files.delete(this.temp.resolve("War3.mpq"));
+		Files.write(this.temp.resolve("WAR3.MPQ"), new byte[0]);
+		assertTrue(OldInstall.isOldGame(withoutPath(this.temp)));
+	}
+
+	@Test
+	void reforgedNeedsAFolderWithAPath() throws Exception {
+		Files.write(this.temp.resolve(".build.info"), new byte[0]);
+		final PackException error = org.junit.jupiter.api.Assertions.assertThrows(PackException.class,
+				() -> W3Packer.open(withoutPath(this.temp)));
+		assertEquals(PackException.Kind.NOT_AN_INSTALL, error.getKind());
+	}
+
+	/** The folder as a picked document tree gives it: children and channels, no path. */
+	static FolderAccess withoutPath(final Path folder) {
+		final FolderAccess inner = FolderAccess.of(folder);
+		return new FolderAccess() {
+			@Override
+			public List<Child> children() throws java.io.IOException {
+				return inner.children();
+			}
+
+			@Override
+			public FolderAccess folder(final String name) {
+				return withoutPath(folder.resolve(name));
+			}
+
+			@Override
+			public java.nio.channels.SeekableByteChannel open(final String name) throws java.io.IOException {
+				return inner.open(name);
+			}
+
+			@Override
+			public Path toPath() {
+				return null;
+			}
+
+			@Override
+			public String describe() {
+				return "content://tree/game";
+			}
+		};
+	}
+
+	@Test
 	void theStoragesLanguageNamesTheClassicPackage() throws Exception {
 		final FakeStorage files = FakeStorage.classic();
 		final GameStorage spanish = new GameStorage() {

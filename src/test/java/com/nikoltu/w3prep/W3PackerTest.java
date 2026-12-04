@@ -44,7 +44,7 @@ class W3PackerTest {
 	@Test
 	void plansWritesAndCommitsAClassicPackage() throws Exception {
 		final FakeStorage storage = FakeStorage.classic();
-		try (W3Packer.Source source = new W3Packer.Source(this.temp, storage)) {
+		try (W3Packer.Source source = new W3Packer.Source(FolderAccess.of(this.temp), storage)) {
 			final PackPlan plan = W3Packer.planClassic(source, PackOptions.defaults());
 			final Path target = this.temp.resolve("data");
 			assertEquals(FolderWriter.State.NONE, W3Packer.status(target, plan).getState());
