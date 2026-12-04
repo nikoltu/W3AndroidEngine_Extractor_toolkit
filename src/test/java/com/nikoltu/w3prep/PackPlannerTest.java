@@ -60,7 +60,7 @@ class PackPlannerTest {
 		assertTrue(plan.containsKey(".nomedia"));
 		assertTrue(plan.containsKey("ui/y.txt"));
 		assertFalse(plan.containsKey("ui/x.txt"));
-		assertEquals(8, plan.size());
+		assertEquals(10, plan.size());
 	}
 
 	@Test
@@ -141,7 +141,11 @@ class PackPlannerTest {
 		final PackPlan plan = classic(storage, PackOptions.defaults());
 		final List<String> paths = plan.getEntries().stream().map(PlanEntry::getZipPath).collect(Collectors.toList());
 		assertTrue(paths.contains("units/zeta.mdx"));
-		assertEquals(paths.stream().sorted().collect(Collectors.toList()), paths);
+		// sorted, then the file list, the manifest and the marker
+		final List<String> files = paths.subList(0, paths.size() - 3);
+		assertEquals(files.stream().sorted().collect(Collectors.toList()), files);
+		assertEquals(List.of(PackageManifest.FILE_LIST, PackageManifest.MANIFEST, PackPlanner.MARKER),
+				paths.subList(paths.size() - 3, paths.size()));
 		assertEquals("war3.w3mod:Units\\Zeta.MDX", byPath(plan).get("units/zeta.mdx").getSourcePath());
 	}
 

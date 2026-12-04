@@ -81,7 +81,11 @@ public final class PackWriter {
 				progress.setCurrentFile(entry.isInline() ? entry.getZipPath() : entry.getSourcePath());
 				final byte[] data;
 				try {
-					data = entry.isInline() ? entry.getInlineContent() : storage.read(entry.getSourcePath());
+					if (entry.isInline() && PackageManifest.isGenerated(entry.getZipPath())) {
+						data = PackageManifest.contentOf(entry, files);
+					} else {
+						data = entry.isInline() ? entry.getInlineContent() : storage.read(entry.getSourcePath());
+					}
 				} catch (final DataNotLocalException e) {
 					notDownloaded.add(new ReadFailure(entry.getZipPath(), "not downloaded by the game yet"));
 					progress.fileCopied(entry.getSize());

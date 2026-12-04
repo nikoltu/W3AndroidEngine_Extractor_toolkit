@@ -1,8 +1,10 @@
 package com.nikoltu.w3prep;
 
 import java.io.Closeable;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
@@ -181,7 +183,10 @@ public final class OldInstall implements OldFiles, Closeable {
 				throw new IOException("the list of known file names is missing");
 			}
 			final List<String> names = new ArrayList<>();
-			for (final String line : new String(stream.readAllBytes(), StandardCharsets.UTF_8).split("\r?\n")) {
+			// a reader rather than InputStream.readAllBytes, which Android has only from API 33
+			final BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+			String line;
+			while ((line = reader.readLine()) != null) {
 				if (!line.startsWith("#")) {
 					names.add(line);
 				}

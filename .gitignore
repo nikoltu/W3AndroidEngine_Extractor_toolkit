@@ -1,4 +1,4 @@
-/build/
+build/
 /.gradle/
 *.class
 hs_err_pid*

@@ -232,8 +232,15 @@ public final class PackPlanner {
 		}
 		planEntries.add(PlanEntry.inline(NOMEDIA, new byte[0]));
 		planEntries.sort(Comparator.comparing(PlanEntry::getZipPath));
+		final int entryCount = planEntries.size() + 3;
+		final String source = (this.storage != null) && (this.storage.getSource() != null) ? this.storage.getSource()
+				: "casc";
+		final Map<String, String> fields = PackageManifest.fields(this.gameVersion, source, displayLocale(this.locale),
+				options.describe(), planEntries, entryCount);
+		planEntries.add(PlanEntry.inline(PackageManifest.FILE_LIST, new byte[0]));
+		planEntries.add(PlanEntry.inline(PackageManifest.MANIFEST, PackageManifest.template(fields)));
 		// Last in the package, so a folder that was only partly unpacked or copied has no marker.
-		planEntries.add(PlanEntry.inline(MARKER, markerText(options, planEntries.size() + 1)));
+		planEntries.add(PlanEntry.inline(MARKER, markerText(options, entryCount)));
 		Collections.sort(skipped);
 		return new PackPlan("w3-data-classic.zip", "Classic", planEntries, skipped);
 	}
@@ -396,7 +403,7 @@ public final class PackPlanner {
 	/** The engine's launchers show the tool, the game version and the text language from these fields. */
 	byte[] markerText(final PackOptions options, final int entryCount) {
 		final StringBuilder marker = new StringBuilder();
-		marker.append("tool=").append(AppInfo.NAME).append(' ').append(AppInfo.version()).append('\n');
+		marker.append("tool=").append(PackerInfo.tool()).append('\n');
 		if ((this.gameVersion != null) && !this.gameVersion.isEmpty() && !"unknown".equals(this.gameVersion)) {
 			marker.append("gameVersion=").append(this.gameVersion).append('\n');
 		}
@@ -559,7 +566,7 @@ public final class PackPlanner {
 	byte[] languageMarkerText(final String language, final PackOptions options, final boolean speech,
 			final int entryCount, final String source) {
 		final StringBuilder marker = new StringBuilder();
-		marker.append("tool=").append(AppInfo.NAME).append(' ').append(AppInfo.version()).append('\n');
+		marker.append("tool=").append(PackerInfo.tool()).append('\n');
 		if ((this.gameVersion != null) && !this.gameVersion.isEmpty() && !"unknown".equals(this.gameVersion)) {
 			marker.append("gameVersion=").append(this.gameVersion).append('\n');
 		}

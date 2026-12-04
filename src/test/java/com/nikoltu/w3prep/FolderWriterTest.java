@@ -79,10 +79,18 @@ class FolderWriterTest {
 		}
 		assertArrayEquals("model 7".getBytes(StandardCharsets.UTF_8),
 				Files.readAllBytes(staging.resolve("units/human/footman/footman7.mdx")));
-		final List<String> list = Files.readAllLines(staging.resolve(FolderWriter.FILE_LIST));
-		// every entry but the marker, which comes after the list
-		assertEquals(plan.getEntries().size() - 1, list.size());
+		final List<String> list = Files.readAllLines(staging.resolve(PackageManifest.FILE_LIST));
+		// every entry but the list itself, the manifest and the marker
+		assertEquals(plan.getEntries().size() - 3, list.size());
 		assertTrue(list.contains("units/unitdata.slk 9 " + String.format("%08x", crc("unit data"))));
+		final String manifest = new String(Files.readAllBytes(staging.resolve(PackageManifest.MANIFEST)),
+				StandardCharsets.UTF_8);
+		assertTrue(manifest.startsWith("format=2\npacker=w3-packer "), manifest);
+		assertTrue(manifest.contains("\nrules=classic=1\nsource=casc\ngameVersion=9.9.9.12345\nsourceBuild=12345\n"),
+				manifest);
+		assertTrue(manifest.contains("\nentries=" + plan.getEntries().size() + "\n"), manifest);
+		assertTrue(manifest.endsWith(String.format("checksum=crc32:%08x%n", crc(String.join("\n", list) + "\n"))
+				.replace("\r", "")), manifest);
 		assertFalse(Files.exists(staging.resolve(FolderWriter.JOURNAL)));
 		assertFalse(Files.exists(staging.resolve(FolderWriter.PLAN)));
 

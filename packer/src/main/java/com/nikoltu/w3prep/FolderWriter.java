@@ -31,14 +31,14 @@ import com.hiveworkshop.blizzard.casc.nio.DataNotLocalException;
  * Writes a package as a plain folder, the form the engine reads on a phone, so a build can stop at any file and go
  * on later: each file is written under a temporary name and renamed, then noted in a journal; a later run with the
  * same plan skips what the journal holds. The files are written into a staging folder beside the target, and only a
- * finished, checked folder replaces the target.
+ * finished, checked folder replaces the target. The package's manifest (see {@link PackageManifest}) comes from the
+ * plan, after every game file.
  */
 public final class FolderWriter {
 	static final String STAGING_SUFFIX = ".importing";
 	static final String OLD_SUFFIX = ".old";
 	static final String JOURNAL = ".w3-build-journal";
 	static final String PLAN = ".w3-build-plan";
-	static final String FILE_LIST = "w3-package-files.txt";
 	private static final String PART_SUFFIX = ".part";
 	/** How many of the last journal entries are read back before going on, in case the device lost them. */
 	static final int RECHECK = 20;
@@ -205,19 +205,13 @@ public final class FolderWriter {
 			return new PackWriter.Written(new ArrayList<>(done.values()), failures, notDownloaded);
 		}
 
+		// In plan order: the file list and the manifest after every other file, the marker last.
 		final List<WrittenFile> files = new ArrayList<>(done.values());
-		final List<PlanEntry> marker = new ArrayList<>();
 		for (final PlanEntry entry : inline) {
-			if (isMarker(entry)) {
-				marker.add(entry);
-			} else {
-				files.add(writeFile(staging, entry, entry.getInlineContent()));
-			}
-		}
-		files.sort((a, b) -> a.getZipPath().compareTo(b.getZipPath()));
-		writeAtomically(staging.resolve(FILE_LIST), fileList(files).getBytes(StandardCharsets.UTF_8));
-		for (final PlanEntry entry : marker) {
-			files.add(writeFile(staging, entry, entry.getInlineContent()));
+			final byte[] content = PackageManifest.isGenerated(entry.getZipPath())
+					? PackageManifest.contentOf(entry, files)
+					: entry.getInlineContent();
+			files.add(writeFile(staging, entry, content));
 		}
 
 		progress.setPhase(Progress.Phase.VERIFY);
@@ -328,22 +322,8 @@ public final class FolderWriter {
 		return PackWriter.hex(md5.digest());
 	}
 
-	private static boolean isMarker(final PlanEntry entry) {
-		final String name = entry.getZipPath().substring(entry.getZipPath().lastIndexOf('/') + 1);
-		return name.startsWith("w3-datapacker");
-	}
-
 	static String journalLine(final WrittenFile file) {
 		return file.getZipPath() + '\t' + file.getSize() + '\t' + Long.toHexString(file.getCrc());
-	}
-
-	static String fileList(final List<WrittenFile> files) {
-		final StringBuilder text = new StringBuilder();
-		for (final WrittenFile file : files) {
-			text.append(file.getZipPath()).append(' ').append(file.getSize()).append(' ')
-					.append(String.format("%08x", file.getCrc())).append('\n');
-		}
-		return text.toString();
 	}
 
 	private static Map<String, WrittenFile> readJournal(final Path staging) throws IOException {

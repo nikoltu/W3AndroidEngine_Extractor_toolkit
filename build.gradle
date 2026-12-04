@@ -43,6 +43,7 @@ tasks.named('compileLauncherJava') {
 }
 
 dependencies {
+    implementation project(':packer')
     implementation 'com.formdev:flatlaf:3.4.1'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -62,7 +63,7 @@ def buildId = (System.getenv('GITHUB_SHA') ?: 'local').take(7)
 tasks.named('processResources') {
     inputs.property('version', packerVersion)
     inputs.property('build', buildId)
-    filesMatching('extractor/version.properties') {
+    filesMatching(['extractor/version.properties', 'w3packer/tool.properties']) {
         expand(version: packerVersion, build: buildId)
     }
 }

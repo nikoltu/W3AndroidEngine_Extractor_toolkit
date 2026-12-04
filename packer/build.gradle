@@ -1,0 +1,40 @@
+plugins {
+    id 'java-library'
+}
+
+// The library's own version: the engine pins it, the extractor app ships it.
+def libraryVersion = '0.1.0'
+
+group = 'com.nikoltu'
+version = libraryVersion
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+base {
+    archivesName = 'w3-packer'
+}
+
+tasks.named('processResources') {
+    inputs.property('version', libraryVersion)
+    filesMatching('w3packer/version.properties') {
+        expand(version: libraryVersion)
+    }
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'Implementation-Title': 'w3-packer', 'Implementation-Version': libraryVersion
+    }
+}
