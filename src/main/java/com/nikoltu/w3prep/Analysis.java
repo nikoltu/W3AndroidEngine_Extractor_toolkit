@@ -31,9 +31,9 @@ public final class Analysis implements AutoCloseable {
 			return openOldGame(install);
 		}
 		final String installed = GameInstall.readVersion(install);
-		if (isBeforeReforged(installed)) {
+		if (isBeforeCasc(installed)) {
 			throw new PackException(PackException.Kind.UNKNOWN_FORMAT, "Game version " + installed
-					+ " is older than 1.32 (Reforged). Warsmash needs the files of 1.32 or newer. Nothing was written.");
+					+ " has no war3.mpq and is older than 1.30, the first version with this storage. Nothing was written.");
 		}
 		GameStorage storage = null;
 		try {
@@ -82,14 +82,14 @@ public final class Analysis implements AutoCloseable {
 		return this.storage instanceof MpqGameStorage;
 	}
 
-	static boolean isBeforeReforged(final String version) {
+	static boolean isBeforeCasc(final String version) {
 		if (version == null) {
 			return false;
 		}
 		final String[] parts = version.split("\\.");
 		try {
 			final int major = Integer.parseInt(parts[0]);
-			return (major < 1) || ((major == 1) && (parts.length > 1) && (Integer.parseInt(parts[1]) < 32));
+			return (major < 1) || ((major == 1) && (parts.length > 1) && (Integer.parseInt(parts[1]) < 30));
 		} catch (final NumberFormatException e) {
 			return false;
 		}

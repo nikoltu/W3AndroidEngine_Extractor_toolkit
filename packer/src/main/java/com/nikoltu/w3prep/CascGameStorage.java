@@ -9,7 +9,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.info.Info;
 import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.io.WarcraftIIICASC;
@@ -17,6 +20,7 @@ import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.HashMismatchException
 import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.vfs.VirtualFileSystem.PathResult;
 
 public final class CascGameStorage implements GameStorage {
+	private static final Pattern OLD_LOCAL = Pattern.compile("([a-z]{4})-war3local\\.mpq");
 	private final WarcraftIIICASC casc;
 	private final String version;
 	private final Map<String, PathResult> results = new HashMap<>();
@@ -64,8 +68,9 @@ public final class CascGameStorage implements GameStorage {
 				this.unreadableNames.add(lenientPath(result.getPathFragments()));
 				continue;
 			}
-			this.results.put(path, result);
-			entries.add(new StorageEntry(path, result.getFileSize(), result.existsInStorage()));
+			final String shown = currentLayout(path);
+			this.results.put(shown, result);
+			entries.add(new StorageEntry(shown, result.getFileSize(), result.existsInStorage()));
 		}
 		return entries;
 	}
@@ -87,6 +92,30 @@ public final class CascGameStorage implements GameStorage {
 		final byte[] data = new byte[buffer.remaining()];
 		buffer.get(data);
 		return data;
+	}
+
+	/**
+	 * 1.30 keeps the old archives as folders ("war3.mpq\", "deprecated.mpq\", "enus-war3local.mpq\"). They are shown
+	 * where 1.31 and newer keep the same files, so one Classic plan serves every CASC game.
+	 */
+	static String currentLayout(final String path) {
+		final int slash = path.indexOf('\\');
+		if (slash == -1) {
+			return path;
+		}
+		final String folder = path.substring(0, slash).toLowerCase(Locale.ROOT);
+		final String rest = path.substring(slash);
+		if (folder.equals("war3.mpq")) {
+			return "war3.w3mod" + rest;
+		}
+		if (folder.equals("deprecated.mpq")) {
+			return "war3.w3mod\\_deprecated.w3mod" + rest;
+		}
+		final Matcher local = OLD_LOCAL.matcher(folder);
+		if (local.matches()) {
+			return "war3.w3mod\\_locales\\" + local.group(1) + ".w3mod" + rest;
+		}
+		return path;
 	}
 
 	static String lenientPath(final byte[][] fragments) {

@@ -4,7 +4,7 @@ plugins {
 }
 
 // The library's own version: the engine pins it, the extractor app ships it.
-def libraryVersion = '0.2.0'
+def libraryVersion = '0.2.1'
 
 group = 'com.nikoltu'
 version = libraryVersion
@@ -51,7 +51,7 @@ publishing {
             from components.java
             pom {
                 name = 'w3-packer'
-                description = 'Makes Warsmash game data packages from a Warcraft III install (MPQ 1.00-1.29, CASC 1.32+).'
+                description = 'Makes Warsmash game data packages from a Warcraft III install (MPQ 1.00-1.29, CASC 1.30+).'
                 url = 'https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit'
                 licenses {
                     license {

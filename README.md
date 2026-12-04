@@ -23,10 +23,10 @@
 ## What it does
 
 Warsmash reads the Classic game files from a folder. Those files only exist inside your own installed copy of
-Warcraft III (1.32 or newer, the Reforged storage). This tool takes out exactly the files Warsmash reads, about
-2.1 GB, and packs them into **one ZIP file** for an Android device. For the desktop build of Warsmash it can also
-write them as a plain folder. An old game from before 1.30, which keeps its files in `war3.mpq`, works too
-(experimental, see [From an old game](#from-an-old-game-before-130)).
+Warcraft III (1.30 or newer: the CASC storage of 1.30, 1.31 and Reforged). This tool takes out exactly the files
+Warsmash reads, about 2.1 GB, and packs them into **one ZIP file** for an Android device. For the desktop build of
+Warsmash it can also write them as a plain folder. An old game from before 1.30, which keeps its files in `war3.mpq`,
+works too (experimental, see [From an old game](#from-an-old-game-before-130)).
 
 ```mermaid
 flowchart LR
@@ -172,9 +172,9 @@ the command line with `--install <folder>`. The tool merges the archives in the 
 | **Not there** | The old games have no Reforged files: no `webui` scenes and art, no `_de`/`_hd` files, no movies in the archives. Graphics sets and language packs of the Reforged storage are not offered. |
 | **File names** | MPQ archives keep only hashes of their file names. The names come from each archive's own list and, for an archive without one (`war3patch.mpq` of 1.27), from a list of known names that comes with the tool. |
 | **Size** | ~1.1 GB (1.27b, Spanish) to ~1.6 GB (1.29, Simplified Chinese). |
-| **Tried with** | 1.29.2 in desktop Warsmash: the menus, a melee game and the first RoC and TFT missions start. Packages made and read back, not yet played: 1.27b Spanish and Traditional Chinese, 1.29 Simplified Chinese, 1.21b English. Not yet tried on Android. |
+| **Tried with** | 1.29.2 in desktop Warsmash: the menus, a melee game and the first RoC and TFT missions start. Packages made and read back, not yet played: 1.27b Spanish and Traditional Chinese, 1.29 Simplified Chinese, 1.21a English, 1.21b English. Not yet tried on Android. |
 
-1.30 and 1.31 store their files like Reforged but in an older layout; they are not read yet.
+1.30 and 1.31 use the same storage as Reforged and go through the normal path: pick the folder with `.build.info`. Tried with 1.30.4 (1.70 GB) and 1.31.1 (1.56 GB): packages made and read back, not yet played.
 
 <details>
 <summary><b>Advanced options</b></summary>
@@ -202,7 +202,7 @@ Next to each ZIP the tool writes a `.manifest.json` with every file's size and c
 | --- | --- |
 | This folder has neither .build.info nor war3.mpq | Pick the folder that contains `Data` and `.build.info`, or an old game's folder that contains `war3.mpq`. |
 | This folder has MPQ files but no war3.mpq | Pick the old game's main folder, the one with `war3.mpq`. |
-| Game version … is older than 1.32 | The tool reads the storage of 1.32 (Reforged) and newer. Update the game. |
+| Game version … is older than 1.30 | That game keeps its files in `war3.mpq`: pick the folder that contains it. |
 | Files could not be read | Let the game launcher finish updating, or run its Scan and Repair, then try again. |
 | The game was updated while packing | Let the update finish, then press **Try again**. |
 | Not enough space | Choose another place for the package, or free some space. |

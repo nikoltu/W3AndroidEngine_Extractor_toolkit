@@ -93,12 +93,23 @@ class PackPlannerTest {
 	}
 
 	@Test
-	void versionsBeforeReforgedAreRecognized() {
-		assertTrue(Analysis.isBeforeReforged("1.30.4.11274"));
-		assertTrue(Analysis.isBeforeReforged("1.31.1.12164"));
-		assertFalse(Analysis.isBeforeReforged("1.32.10.18820"));
-		assertFalse(Analysis.isBeforeReforged("3.0.1.24371"));
-		assertFalse(Analysis.isBeforeReforged(null));
+	void versionsBeforeCascAreRecognized() {
+		assertTrue(Analysis.isBeforeCasc("1.29.2.9231"));
+		assertFalse(Analysis.isBeforeCasc("1.30.4.11274"));
+		assertFalse(Analysis.isBeforeCasc("1.31.1.12164"));
+		assertFalse(Analysis.isBeforeCasc("1.32.10.18820"));
+		assertFalse(Analysis.isBeforeCasc("3.0.1.24371"));
+		assertFalse(Analysis.isBeforeCasc(null));
+	}
+
+	@Test
+	void theArchiveFoldersOf130MapToTheCurrentLayout() {
+		assertEquals("war3.w3mod\\units\\unitdata.slk", CascGameStorage.currentLayout("war3.mpq\\units\\unitdata.slk"));
+		assertEquals("war3.w3mod\\_deprecated.w3mod\\a.mdx", CascGameStorage.currentLayout("deprecated.mpq\\a.mdx"));
+		assertEquals("war3.w3mod\\_locales\\enus.w3mod\\ui\\a.txt",
+				CascGameStorage.currentLayout("enus-war3local.mpq\\ui\\a.txt"));
+		assertEquals("x86\\Warcraft III.exe", CascGameStorage.currentLayout("x86\\Warcraft III.exe"));
+		assertEquals("war3.w3mod\\units\\a.slk", CascGameStorage.currentLayout("war3.w3mod\\units\\a.slk"));
 	}
 
 	@Test
