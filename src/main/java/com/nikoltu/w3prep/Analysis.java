@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hiveworkshop.blizzard.casc.nio.MalformedCASCStructureException;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.MalformedCASCStructureException;
 
 public final class Analysis implements AutoCloseable {
 	private final Path install;
@@ -97,7 +97,7 @@ public final class Analysis implements AutoCloseable {
 
 	static String where(final Throwable error) {
 		for (final StackTraceElement frame : error.getStackTrace()) {
-			if (frame.getClassName().startsWith("com.hiveworkshop") || frame.getClassName().startsWith("com.nikoltu")) {
+			if (frame.getClassName().startsWith("com.nikoltu")) {
 				final String name = frame.getClassName();
 				return " at " + name.substring(name.lastIndexOf('.') + 1) + "." + frame.getMethodName() + ":"
 						+ frame.getLineNumber();

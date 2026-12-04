@@ -22,8 +22,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-import com.hiveworkshop.blizzard.casc.nio.DataNotLocalException;
-import com.hiveworkshop.blizzard.casc.nio.HashMismatchException;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.DataNotLocalException;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.HashMismatchException;
 
 public final class PackWriter {
 	private static final Set<String> STORED_EXTENSIONS = new HashSet<>(Arrays.asList("blp", "dds", "ogg", "mp3",

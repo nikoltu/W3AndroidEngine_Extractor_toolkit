@@ -279,6 +279,7 @@ self-extracting step. Pushing a `v*` tag builds Windows, macOS and Linux package
   download anything from any server.
 - The tool does not bypass any protection: encrypted Reforged data is never decoded, and the code holds no keys.
   The old MPQ archives are read the way every MPQ reader does, including the format's standard table scrambling.
-- Licensed under [AGPL-3.0](LICENSE). The CASC reader in `com.hiveworkshop` and the MPQ reader in
+- Licensed under [AGPL-3.0](LICENSE). The CASC reader in `com.nikoltu.w3packer.hiveworkshop` (moved from
+  `com.hiveworkshop`, so that it never clashes with the engine's own copy) and the MPQ reader in
   `com.nikoltu.w3prep.mpq` come from the
   [Warsmash](https://github.com/Retera/WarsmashModEngine) engine by Retera and contributors, under the same licence.

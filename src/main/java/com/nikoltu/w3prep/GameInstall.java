@@ -107,7 +107,7 @@ public final class GameInstall {
 
 	public static String readVersion(final Path install) {
 		try {
-			final com.hiveworkshop.blizzard.casc.info.Info info = new com.hiveworkshop.blizzard.casc.info.Info(
+			final com.nikoltu.w3packer.hiveworkshop.blizzard.casc.info.Info info = new com.nikoltu.w3packer.hiveworkshop.blizzard.casc.info.Info(
 					java.nio.ByteBuffer.wrap(Files.readAllBytes(install.resolve(BUILD_INFO))));
 			final int versionField = info.getFieldIndex("Version");
 			final int activeField = info.getFieldIndex("Active");

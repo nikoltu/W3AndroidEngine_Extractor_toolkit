@@ -25,7 +25,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.CRC32;
 
-import com.hiveworkshop.blizzard.casc.nio.DataNotLocalException;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.DataNotLocalException;
 
 /**
  * Writes a package as a plain folder, the form the engine reads on a phone, so a build can stop at any file and go

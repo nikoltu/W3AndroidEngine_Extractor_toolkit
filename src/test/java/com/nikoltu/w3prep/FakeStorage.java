@@ -63,7 +63,7 @@ class FakeStorage implements GameStorage {
 	@Override
 	public byte[] read(final String path) throws IOException {
 		if (this.notDownloaded.contains(path)) {
-			throw new com.hiveworkshop.blizzard.casc.nio.DataNotLocalException("data not downloaded yet");
+			throw new com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.DataNotLocalException("data not downloaded yet");
 		}
 		if (this.broken.contains(path)) {
 			throw new IOException("data missing from storage");

@@ -11,10 +11,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hiveworkshop.blizzard.casc.info.Info;
-import com.hiveworkshop.blizzard.casc.io.WarcraftIIICASC;
-import com.hiveworkshop.blizzard.casc.nio.HashMismatchException;
-import com.hiveworkshop.blizzard.casc.vfs.VirtualFileSystem.PathResult;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.info.Info;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.io.WarcraftIIICASC;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.nio.HashMismatchException;
+import com.nikoltu.w3packer.hiveworkshop.blizzard.casc.vfs.VirtualFileSystem.PathResult;
 
 public final class CascGameStorage implements GameStorage {
 	private final WarcraftIIICASC casc;

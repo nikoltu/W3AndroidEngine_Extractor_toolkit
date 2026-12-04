@@ -1,5 +1,6 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
 }
 
 // The library's own version: the engine pins it, the extractor app ships it.
@@ -15,6 +16,7 @@ repositories {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -36,5 +38,28 @@ tasks.named('processResources') {
 tasks.named('jar') {
     manifest {
         attributes 'Implementation-Title': 'w3-packer', 'Implementation-Version': libraryVersion
+    }
+}
+
+// JitPack builds this publication from a "w3-packer-<version>" tag (see jitpack.yml).
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'com.nikoltu'
+            artifactId = 'w3-packer'
+            version = libraryVersion
+            from components.java
+            pom {
+                name = 'w3-packer'
+                description = 'Makes Warsmash game data packages from a Warcraft III install (MPQ 1.00-1.29, CASC 1.32+).'
+                url = 'https://github.com/nikoltu/W3AndroidEngine_Extractor_toolkit'
+                licenses {
+                    license {
+                        name = 'GNU Affero General Public License v3.0'
+                        url = 'https://www.gnu.org/licenses/agpl-3.0.txt'
+                    }
+                }
+            }
+        }
     }
 }
