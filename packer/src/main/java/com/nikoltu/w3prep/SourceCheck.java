@@ -176,6 +176,10 @@ final class SourceCheck {
 
 		final String edition = casc || ((storage instanceof MpqGameStorage)
 				&& ((MpqGameStorage) storage).getInstall().hasFrozenThrone()) ? "roc+tft" : "roc";
+		if ((storage instanceof MpqGameStorage) && "roc".equals(edition)) {
+			problems.add(new SourceInfo.Problem(SourceInfo.Problem.Code.TFT_REQUIRED, true, 0,
+					"This game has Reign of Chaos only. Install The Frozen Throne and pick the folder again."));
+		}
 		return new SourceInfo(casc ? "casc" : (storage.getSource() != null ? storage.getSource() : "casc"),
 				storage.getVersion(), buildKey, branch, locale, completeLocales, edition, sets,
 				features(layout.set("sd")), files, total, local, problems);

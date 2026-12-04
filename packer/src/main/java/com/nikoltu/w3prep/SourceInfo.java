@@ -24,7 +24,9 @@ public final class SourceInfo {
 			/** The storage names no active build. */
 			INACTIVE_BUILD,
 			/** A version this library does not know how to use. */
-			UNSUPPORTED_VERSION
+			UNSUPPORTED_VERSION,
+			/** An old game without The Frozen Throne (no war3x.mpq); the launcher supports The Frozen Throne only. */
+			TFT_REQUIRED
 		}
 
 		private final Code code;
