@@ -84,10 +84,10 @@ Get the file for your system from the [latest release](https://github.com/nikolt
 
 | System | File | Start |
 | --- | --- | --- |
-| Windows 10 / 11, 64-bit | `Reforged-Extractor-0.5.0-windows-x64.zip` | `Reforged-Extractor.exe` |
-| macOS, Apple Silicon | `Reforged-Extractor-0.5.0-macos-arm64.zip` | `Reforged-Extractor.app` |
-| Linux, x64 | `Reforged-Extractor-0.5.0-linux-x64.tar.gz` | `Reforged-Extractor/bin/Reforged-Extractor` |
-| Any system with Java 17+ | `reforged-extractor-0.5.0-all.jar` | `java -jar reforged-extractor-0.5.0-all.jar` |
+| Windows 10 / 11, 64-bit | `Reforged-Extractor-0.5.1-windows-x64.zip` | `Reforged-Extractor.exe` |
+| macOS, Apple Silicon | `Reforged-Extractor-0.5.1-macos-arm64.zip` | `Reforged-Extractor.app` |
+| Linux, x64 | `Reforged-Extractor-0.5.1-linux-x64.tar.gz` | `Reforged-Extractor/bin/Reforged-Extractor` |
+| Any system with Java 17+ | `reforged-extractor-0.5.1-all.jar` | `java -jar reforged-extractor-0.5.1-all.jar` |
 
 Unpack it anywhere and start it.
 
@@ -102,7 +102,7 @@ Unpack it anywhere and start it.
   page, then choose **More info** → **Run anyway**.
 - **macOS:** the app is not notarized. Right-click `Reforged-Extractor.app` → **Open** → **Open**. Or, in Terminal:
   `xattr -dr com.apple.quarantine Reforged-Extractor.app`
-- **Linux:** `tar -xzf Reforged-Extractor-0.5.0-linux-x64.tar.gz && ./Reforged-Extractor/bin/Reforged-Extractor`
+- **Linux:** `tar -xzf Reforged-Extractor-0.5.1-linux-x64.tar.gz && ./Reforged-Extractor/bin/Reforged-Extractor`
 
 </details>
 
@@ -170,8 +170,9 @@ the command line with `--install <folder>`. The tool merges the archives in the 
 | **Language** | From the game's `config.txt`, as for **Language from an old game**. |
 | **Maps** | The maps of the archives, and the Blizzard maps of the game's `Maps` folder: the maps directly in it and those in `FrozenThrone` and `Scenario`. Downloaded and your own maps are left out. |
 | **Not there** | The old games have no Reforged files: no `webui` scenes and art, no `_de`/`_hd` files, no movies in the archives. Graphics sets and language packs of the Reforged storage are not offered. |
-| **Size** | ~1.55 GB (1.29.2, English). |
-| **Tried with** | 1.29.2 in desktop Warsmash: the menus, a melee game and the first RoC and TFT missions start. Not yet tried on Android or with older versions. |
+| **File names** | MPQ archives keep only hashes of their file names. The names come from each archive's own list and, for an archive without one (`war3patch.mpq` of 1.27), from a list of known names that comes with the tool. |
+| **Size** | ~1.1 GB (1.27b, Spanish) to ~1.6 GB (1.29, Simplified Chinese). |
+| **Tried with** | 1.29.2 in desktop Warsmash: the menus, a melee game and the first RoC and TFT missions start. Packages made and read back, not yet played: 1.27b Spanish and Traditional Chinese, 1.29 Simplified Chinese, 1.21b English. Not yet tried on Android. |
 
 1.30 and 1.31 store their files like Reforged but in an older layout; they are not read yet.
 
@@ -244,7 +245,7 @@ of **Language from an old game**; `--old-language` gives the old game's language
 
 `--dry-run` writes nothing. It lists what would be packed by folder and by layer, the language, and checks a
 sample of files, so the numbers can be compared with an earlier extraction. `--movie-width` picks a smaller copy of
-the movies for small screens. With the jar: `java -jar reforged-extractor-0.5.0-all.jar --cli …`
+the movies for small screens. With the jar: `java -jar reforged-extractor-0.5.1-all.jar --cli …`
 
 </details>
 

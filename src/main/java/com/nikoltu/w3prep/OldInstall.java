@@ -2,6 +2,7 @@ package com.nikoltu.w3prep;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
@@ -33,6 +34,7 @@ public final class OldInstall implements OldFiles, Closeable {
 	/** Lowest priority first; a later archive's file wins, as in the game. */
 	private static final List<String> ARCHIVES = Arrays.asList("war3.mpq", "war3local.mpq", "war3x.mpq",
 			"war3xlocal.mpq", "war3patch.mpq");
+	private static final String KNOWN_NAMES = "/extractor/old-game-names.txt";
 	static final List<String> LANGUAGES = Arrays.asList("deDE", "esES", "esMX", "frFR", "itIT", "plPL", "ptBR",
 			"ruRU", "koKR", "zhTW", "zhCN", "jaJP");
 	private static final Pattern BATTLE_NET_LANGUAGE = Pattern
@@ -142,32 +144,50 @@ public final class OldInstall implements OldFiles, Closeable {
 
 	/**
 	 * Every file of the archives with its size, by lower case path; a later archive's file replaces an earlier one's,
-	 * as in the game. MPQ archives keep no names, only hashes, so the names come from each archive's (listfile).
+	 * as in the game. MPQ archives keep no names, only hashes, so the names come from each archive's (listfile) and,
+	 * for archives without one (the patch archive of 1.27), from the names the tool knows.
 	 */
 	public Map<String, OldFile> listFiles() throws IOException {
-		final Map<String, OldFile> files = new HashMap<>();
+		final List<String> names = new ArrayList<>();
+		boolean unlisted = false;
 		for (int index = 0; index < this.archives.size(); index++) {
-			final String list;
 			try {
-				list = new String(readFrom(index, "(listfile)"), StandardCharsets.ISO_8859_1);
+				names.addAll(Arrays.asList(
+						new String(readFrom(index, "(listfile)"), StandardCharsets.ISO_8859_1).split("[\r\n;]+")));
 			} catch (final IOException e) {
-				throw new IOException("archive " + (index + 1) + " has no list of its files", e);
+				unlisted = true;
 			}
-			for (final String line : list.split("[\r\n;]+")) {
-				final String name = line.trim().replace('/', '\\');
-				if (name.isEmpty() || name.startsWith("(")) {
-					continue;
-				}
-				try {
-					this.archives.get(index).lookupHash(new HashLookup(name));
-					// The size of the archive the game reads it from, which may not list it.
-					files.put(name.toLowerCase(Locale.ROOT), new OldFile(name, size(name)));
-				} catch (final MPQException e) {
-					// listed but not stored in this archive
-				}
+		}
+		if (unlisted) {
+			names.addAll(knownNames());
+		}
+		final Map<String, OldFile> files = new HashMap<>();
+		for (final String line : names) {
+			final String name = line.trim().replace('/', '\\');
+			if (name.isEmpty() || name.startsWith("(") || files.containsKey(name.toLowerCase(Locale.ROOT))) {
+				continue;
+			}
+			final long size = size(name);
+			if (size >= 0) {
+				files.put(name.toLowerCase(Locale.ROOT), new OldFile(name, size));
 			}
 		}
 		return files;
+	}
+
+	static List<String> knownNames() throws IOException {
+		try (InputStream stream = OldInstall.class.getResourceAsStream(KNOWN_NAMES)) {
+			if (stream == null) {
+				throw new IOException("the list of known file names is missing");
+			}
+			final List<String> names = new ArrayList<>();
+			for (final String line : new String(stream.readAllBytes(), StandardCharsets.UTF_8).split("\r?\n")) {
+				if (!line.startsWith("#")) {
+					names.add(line);
+				}
+			}
+			return names;
+		}
 	}
 
 	public static final class OldFile {

@@ -29,6 +29,15 @@ class MpqGameStorageTest {
 	}
 
 	@Test
+	void theKnownNamesCoverAnArchiveWithoutItsOwnList() throws Exception {
+		final List<String> names = OldInstall.knownNames();
+		assertTrue(names.size() > 16000);
+		assertTrue(names.contains("Units\\UnitData.slk"));
+		assertTrue(names.contains("UI\\WorldEditGameStrings.txt"));
+		assertTrue(names.stream().noneMatch(name -> name.startsWith("#") || name.endsWith("\r")));
+	}
+
+	@Test
 	void versionComesFromTheFixedVersionBlock() throws Exception {
 		final byte[] program = new byte[64];
 		final byte[] block = { (byte) 0xBD, 0x04, (byte) 0xEF, (byte) 0xFE, 0, 0, 1, 0, 29, 0, 1, 0, 0x0F, 0x24, 2, 0 };
