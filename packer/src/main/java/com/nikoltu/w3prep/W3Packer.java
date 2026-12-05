@@ -172,6 +172,12 @@ public final class W3Packer {
 		return SourceCheck.verify(source.getStorage(), level, progress);
 	}
 
+	/** As {@link #verify(Source, Verification.Level, Progress)}, reusing what {@link #describe} already returned. */
+	public static Verification verify(final Source source, final SourceInfo described, final Verification.Level level,
+			final Progress progress) throws IOException, PackCancelledException {
+		return SourceCheck.verify(source.getStorage(), described, level, progress);
+	}
+
 	/**
 	 * Writes "w3-package.txt" with kind=pointer into the target folder: where the CASC game is and what it held when
 	 * checked. Nothing else is written; the engine reads the game in place.

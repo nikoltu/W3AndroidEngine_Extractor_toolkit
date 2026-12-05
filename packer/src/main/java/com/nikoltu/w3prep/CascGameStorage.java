@@ -24,6 +24,7 @@ public final class CascGameStorage implements GameStorage {
 	private final WarcraftIIICASC casc;
 	private final String version;
 	private final Map<String, PathResult> results = new HashMap<>();
+	private List<StorageEntry> listed;
 	private boolean verifyBlocks = true;
 	private final List<String> unreadableNames = new ArrayList<>();
 
@@ -52,7 +53,12 @@ public final class CascGameStorage implements GameStorage {
 	}
 
 	@Override
-	public List<StorageEntry> listEntries() throws IOException {
+	public synchronized List<StorageEntry> listEntries() throws IOException {
+		// Enumerating the root index is the slow part of describe and check, which ask for it several times on one
+		// opened install; the install does not change while it is open.
+		if (this.listed != null) {
+			return this.listed;
+		}
 		final List<PathResult> all = this.casc.getRootFileSystem().enumerateEntries();
 		final List<StorageEntry> entries = new ArrayList<>(all.size());
 		this.results.clear();
@@ -72,7 +78,8 @@ public final class CascGameStorage implements GameStorage {
 			this.results.put(shown, result);
 			entries.add(new StorageEntry(shown, result.getFileSize(), result.existsInStorage()));
 		}
-		return entries;
+		this.listed = Collections.unmodifiableList(entries);
+		return this.listed;
 	}
 
 	@Override

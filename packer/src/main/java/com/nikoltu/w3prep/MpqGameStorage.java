@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,7 @@ public final class MpqGameStorage implements GameStorage {
 
 	private final OldInstall install;
 	private final String version;
+	private List<StorageEntry> listed;
 	private final String locale;
 	/** A loose map's storage path to its folder and file name. */
 	private final Map<String, LooseFile> looseMaps = new HashMap<>();
@@ -63,7 +65,12 @@ public final class MpqGameStorage implements GameStorage {
 	}
 
 	@Override
-	public List<StorageEntry> listEntries() throws IOException {
+	public synchronized List<StorageEntry> listEntries() throws IOException {
+		// Reading every archive's (listfile) and sizing each name takes seconds on a phone, and describe and check ask
+		// several times; the install does not change while it is open.
+		if (this.listed != null) {
+			return this.listed;
+		}
 		final List<StorageEntry> entries = new ArrayList<>();
 		for (final OldInstall.OldFile file : this.install.listFiles().values()) {
 			entries.add(new StorageEntry(PackPlanner.ROOT + "\\" + file.getName(), file.getSize(), true));
@@ -73,7 +80,8 @@ public final class MpqGameStorage implements GameStorage {
 		if ((maps != null) && maps.isFolder()) {
 			addMaps(this.install.getAccess().folder(maps.getName()), "", entries);
 		}
-		return entries;
+		this.listed = Collections.unmodifiableList(entries);
+		return this.listed;
 	}
 
 	private void addMaps(final FolderAccess folder, final String relativeFolder, final List<StorageEntry> entries)

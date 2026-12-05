@@ -86,4 +86,17 @@ class SmallPartsTest {
 	void manifestQuotesSafely() {
 		assertEquals("\"a\\\\b \\\"c\\\"\\n\"", Manifest.quote("a\\b \"c\"\n"));
 	}
+
+	@Test
+	void anUnknownGameVersionIsWrittenAsNull() throws Exception {
+		final java.nio.file.Path file = java.nio.file.Files.createTempFile("manifest", ".json");
+		try {
+			Manifest.write(file, "unknown", "full-classic", "w3-data-classic.zip", List.of(), List.of());
+			final String json = new String(java.nio.file.Files.readAllBytes(file),
+					java.nio.charset.StandardCharsets.UTF_8);
+			assertTrue(json.contains("\"gameVersion\": null,\n"), json);
+		} finally {
+			java.nio.file.Files.delete(file);
+		}
+	}
 }

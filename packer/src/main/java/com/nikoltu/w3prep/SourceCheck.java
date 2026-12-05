@@ -247,7 +247,11 @@ final class SourceCheck {
 
 	static Verification verify(final GameStorage storage, final Verification.Level level, final Progress progress)
 			throws IOException, PackCancelledException {
-		final SourceInfo info = describe(storage);
+		return verify(storage, describe(storage), level, progress);
+	}
+
+	static Verification verify(final GameStorage storage, final SourceInfo info, final Verification.Level level,
+			final Progress progress) throws IOException, PackCancelledException {
 		final List<SourceInfo.Problem> problems = new ArrayList<>(info.getProblems());
 		if (level == Verification.Level.QUICK) {
 			return new Verification(level, 0, 0, 0, problems);

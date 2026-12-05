@@ -26,7 +26,11 @@ public final class Manifest {
 			field(out, "tool", AppInfo.NAME);
 			field(out, "toolVersion", AppInfo.version());
 			field(out, "package", packageName);
-			field(out, "gameVersion", gameVersion);
+			if ((gameVersion == null) || gameVersion.isEmpty() || "unknown".equals(gameVersion)) {
+				out.write("  \"gameVersion\": null,\n");
+			} else {
+				field(out, "gameVersion", gameVersion);
+			}
 			field(out, "profile", profile);
 			field(out, "created", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
 			field(out, "note", "personal copy, do not share");
