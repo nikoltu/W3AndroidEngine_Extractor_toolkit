@@ -189,13 +189,16 @@ public class Compression {
 	}
 	
 	private void sectorInflate(ByteBuffer in, ByteBuffer out) throws DecompressionException{
+		// a new inflater is needed for each sector as they cannot be recycled; it is ended at once, as its native
+		// memory is held until then and a finalizer finds it late
+		Inflater zlibInflater = new Inflater();
 		try {
-			// a new inflater is needed for each sector as they cannot be recycled
-			Inflater zlibInflater = new Inflater();
 			zlibInflater.setInput(in.array(), in.position(), in.remaining());
 			out.position(zlibInflater.inflate(out.array()));
 		} catch ( DataFormatException e ) {
 			throw new DecompressionException(in, "sector deflae exception", e);
+		} finally {
+			zlibInflater.end();
 		}
 		
 		out.flip();
@@ -303,12 +306,14 @@ public class Compression {
 		
 		// ZLIB
 		if( (mask & 0x02) > 0 ){			
+			Inflater zlibInflater = new Inflater();
 			try {
-				Inflater zlibInflater = new Inflater();
 				zlibInflater.setInput(block.array(), block.position(), block.remaining());
 				extra.position(zlibInflater.inflate(extra.array()));
 			} catch ( DataFormatException e ) {
 				throw new DecompressionException(block, "failed ZLIB decompression", e);
+			} finally {
+				zlibInflater.end();
 			}
 			block.rewind();
 			block.limit(extra.limit());

@@ -142,19 +142,23 @@ public class BankStream {
 				break;
 			case 'Z':
 				final Inflater zlib = new Inflater();
-				encodedBuffer.get(intermediateEncodedCopy, 0, encodedBuffer.remaining());
-				zlib.setInput(intermediateEncodedCopy);
-				final int resultSize;
 				try {
-					resultSize = zlib.inflate(intermediateDecodedCopy);
-					decodedBuffer.put(intermediateDecodedCopy, 0, resultSize);
-				} catch (final DataFormatException e) {
-					throw new MalformedCASCStructureException("zlib inflate exception", e);
-				}
-				if (resultSize != decodedSize) {
-					throw new MalformedCASCStructureException("not enough bytes generated: " + resultSize + "B");
-				} else if (!zlib.finished()) {
-					throw new MalformedCASCStructureException("unfinished inflate operation");
+					encodedBuffer.get(intermediateEncodedCopy, 0, encodedBuffer.remaining());
+					zlib.setInput(intermediateEncodedCopy);
+					final int resultSize;
+					try {
+						resultSize = zlib.inflate(intermediateDecodedCopy);
+						decodedBuffer.put(intermediateDecodedCopy, 0, resultSize);
+					} catch (final DataFormatException e) {
+						throw new MalformedCASCStructureException("zlib inflate exception", e);
+					}
+					if (resultSize != decodedSize) {
+						throw new MalformedCASCStructureException("not enough bytes generated: " + resultSize + "B");
+					} else if (!zlib.finished()) {
+						throw new MalformedCASCStructureException("unfinished inflate operation");
+					}
+				} finally {
+					zlib.end();
 				}
 				break;
 			default:
