@@ -25,15 +25,20 @@ final class DoneScreen extends JPanel {
 	final JButton readmeButton = Ui.link("Open README", null);
 	final JButton closeButton = Ui.button("Close");
 
+	private final JLabel title = Ui.title("");
 	private final WrapText summary = Ui.sub("");
-	private final javax.swing.JTextField pathField = Ui.pathField("Package file");
+	private final javax.swing.JTextField pathField = Ui.pathField("Prepared files");
 	private final JPanel extras = Ui.column(4);
 	private final JPanel cards = new JPanel(new GridLayout(1, 2, 14, 0));
 	private final RoundPanel stepsCard = Ui.card();
 	private final RoundPanel adbCard = Ui.card();
 	private final AppLog log;
+	private final WrapText warning = Ui.text("", Theme.WARN);
+	private final RoundPanel warningStrip = Ui.notice("", Theme.WARN_BG, Theme.WARN);
 	private Path packageFile;
 	private Adb adb;
+	/** Set for the README's screenshots, which show a connected device without asking adb. */
+	private Adb.Device pinned;
 
 	DoneScreen(final AppLog log) {
 		super(new BorderLayout());
@@ -44,7 +49,7 @@ final class DoneScreen extends JPanel {
 
 		final JLabel badge = new JLabel(new Glyph(Glyph.Shape.CHECK, 40, Theme.OK, Theme.OK_BG));
 		final JPanel titles = Ui.column(2);
-		titles.add(Ui.title("Your Android package is ready"));
+		titles.add(this.title);
 		titles.add(this.summary);
 		final JPanel header = new JPanel(new BorderLayout(14, 0));
 		header.setOpaque(false);
@@ -55,17 +60,12 @@ final class DoneScreen extends JPanel {
 		body.add(Ui.fieldRow(this.pathField, this.showInFolderButton));
 		body.add(this.extras);
 
-		this.stepsCard.add(Ui.heading("Put it on the Android device"));
-		addStep(1, "Connect the device by USB and choose File transfer.");
-		addStep(2, "Copy the ZIP into the device's Download folder.");
-		addStep(3, "In Warsmash, open Options › Game Data, press Import ZIP and pick the ZIP.");
-		addStep(4, "When the import is done, you can delete the ZIP from Download.");
 		this.cards.setOpaque(false);
 		this.cards.add(this.stepsCard);
 		body.add(this.cards);
-
-		body.add(Ui.notice("Don't unpack the ZIP, on the PC or on the device: Import ZIP unpacks and checks it by itself, "
-				+ "and one file copies much faster than thousands.", Theme.WARN_BG, Theme.WARN));
+		this.warningStrip.removeAll();
+		this.warningStrip.add(this.warning);
+		body.add(this.warningStrip);
 
 		final JPanel spacer = new JPanel();
 		spacer.setOpaque(false);
@@ -88,12 +88,28 @@ final class DoneScreen extends JPanel {
 		this.stepsCard.add(row);
 	}
 
+	private void showSteps(final String... steps) {
+		this.stepsCard.removeAll();
+		this.stepsCard.add(Ui.heading("Put it on the Android device"));
+		for (int i = 0; i < steps.length; i++) {
+			addStep(i + 1, steps[i]);
+		}
+	}
+
 	void show(final Packer.Outcome outcome) {
 		this.packageFile = outcome.getPackages().get(0);
-		this.summary.setText(Sizes.count(outcome.getFileCount()) + " files · " + Sizes.format(outcome.getByteCount())
+		this.title.setText("Your game files are ready");
+		this.summary.setText("Classic · " + Sizes.count(outcome.getFileCount()) + " files · "
+				+ Sizes.format(outcome.getByteCount())
 				+ (outcome.isBlocksChecked() ? " · every file matched the game install and was read back"
 						: " · every file was read back and checked"));
 		this.pathField.setText(this.packageFile.toString());
+		showSteps("Connect the device by USB and choose File transfer, or use Transfer to device.",
+				"Copy " + this.packageFile.getFileName() + " into the device's Download folder.",
+				"Start Warsmash. On Setting up Warcraft III, tap Import file and pick the ZIP.",
+				"When the import is done, you can delete the ZIP from Download.");
+		this.warning.setText("Don't unpack the ZIP, on the PC or on the device: the launcher unpacks and checks it by "
+				+ "itself, and one file copies much faster than thousands.");
 		this.extras.removeAll();
 		if (outcome.getPackages().size() > 1) {
 			final String others = outcome.getPackages().subList(1, outcome.getPackages().size()).stream()
@@ -129,6 +145,25 @@ final class DoneScreen extends JPanel {
 		checkAdb();
 	}
 
+	/** The Reforged/DE result: a copy of the game's storage that the launcher reads in place. */
+	void showCopy(final Path folder, final int files, final long bytes) {
+		this.packageFile = folder;
+		this.title.setText("Your game files are ready");
+		this.summary.setText("Reforged / DE · " + Sizes.count(files) + " files · " + Sizes.format(bytes)
+				+ " · every file was read back and checked");
+		this.pathField.setText(folder.toString());
+		showSteps("Connect the device by USB and choose File transfer, or use Transfer to device.",
+				"Copy the whole " + folder.getFileName() + " folder into the device's Download folder.",
+				"Start Warsmash. On Setting up Warcraft III, tap Choose folder, pick Download › "
+						+ folder.getFileName() + " and allow access when asked.",
+				"Tap Continue. The game reads this folder in place, so keep it on the device.");
+		this.warning.setText("Copy the folder as it is. Its files are the game's own storage; renaming or leaving "
+				+ "out a file makes it unreadable.");
+		this.extras.removeAll();
+		this.extras.setVisible(false);
+		checkAdb();
+	}
+
 	private void checkAdb() {
 		this.adbCard.removeAll();
 		this.cards.remove(this.adbCard);
@@ -152,16 +187,24 @@ final class DoneScreen extends JPanel {
 		}, "adb-check").start();
 	}
 
+	void pinDevice(final Adb.Device device) {
+		this.pinned = device;
+		showAdb(null, List.of(device), null);
+	}
+
 	private void showAdb(final Adb found, final List<Adb.Device> devices, final String problem) {
+		if ((this.pinned != null) && (devices != null) && !devices.contains(this.pinned)) {
+			return;
+		}
 		this.adb = found;
-		if (found == null) {
+		if ((found == null) && (this.pinned == null)) {
 			return;
 		}
 		this.adbCard.removeAll();
 		final JPanel head = new JPanel(new BorderLayout());
 		head.setOpaque(false);
-		head.add(Ui.heading("Or send it over ADB"), BorderLayout.WEST);
-		head.add(Ui.label("OPTIONAL", Theme.bold(10.5f), Theme.MUTED), BorderLayout.EAST);
+		head.add(Ui.heading("Transfer to device"), BorderLayout.WEST);
+		head.add(Ui.label("ADB", Theme.bold(10.5f), Theme.MUTED), BorderLayout.EAST);
 		this.adbCard.add(head);
 
 		final List<Adb.Device> ready = devices == null ? List.of()
@@ -173,14 +216,14 @@ final class DoneScreen extends JPanel {
 			final Adb.Device device = ready.get(0);
 			this.adbCard.add(Ui.flowOf(Ui.chip(device.getName() + " connected", Ui.ChipKind.OK)));
 			this.adbCard.add(Ui.label("Runs your own adb.exe:", Theme.body(12f), Theme.MUTED));
-			final RoundPanel command = new RoundPanel(new BorderLayout(), new java.awt.Color(0x0A0C10), Theme.RULE,
-					10, 7, 10);
+			final RoundPanel command = new RoundPanel(new BorderLayout(), Theme.PANEL_2, Theme.RULE, 0, 7, 10);
 			command.add(new WrapText(Adb.pushCommand(this.packageFile), Theme.mono(), Theme.SOFT));
 			this.adbCard.add(command);
-			final JButton send = Ui.outlineGold("Send to device");
+			final JButton send = Ui.primary("Transfer to device");
 			send.addActionListener(e -> send(device, send));
 			this.adbCard.add(Ui.row(0, send));
-			this.adbCard.add(Ui.label("Then steps 3 and 4 on the left.", Theme.body(12f), Theme.MUTED));
+			this.adbCard.add(Ui.label("It goes to the Download folder. Then steps 3 and 4.", Theme.body(12f),
+					Theme.MUTED));
 		} else {
 			final boolean unauthorized = devices != null
 					&& devices.stream().anyMatch(device -> "unauthorized".equals(device.getState()));
@@ -208,7 +251,7 @@ final class DoneScreen extends JPanel {
 		send.setEnabled(false);
 		final JProgressBar bar = new JProgressBar(0, 1000);
 		bar.setPreferredSize(new java.awt.Dimension(10, 8));
-		final JLabel status = Ui.label("Sending…", Theme.body(12f), Theme.SOFT);
+		final JLabel status = Ui.label("Transferring…", Theme.body(12f), Theme.SOFT);
 		this.adbCard.add(bar);
 		this.adbCard.add(status);
 		revalidate();
@@ -216,12 +259,12 @@ final class DoneScreen extends JPanel {
 		new Thread(() -> {
 			String error = null;
 			try {
-				final long total = Files.size(file);
+				final long total = sizeOf(file);
 				this.log.info(Adb.pushCommand(file) + " → " + device.getName());
 				this.adb.push(device, file, arrived -> SwingUtilities.invokeLater(() -> {
 					if (arrived >= 0) {
 						bar.setValue((int) ((arrived * 1000) / Math.max(1, total)));
-						status.setText("Sending… " + Sizes.format(arrived) + " / " + Sizes.format(total));
+						status.setText("Transferring… " + Sizes.format(arrived) + " / " + Sizes.format(total));
 					}
 				}));
 				this.log.info("sent to " + device.getName());
@@ -233,17 +276,30 @@ final class DoneScreen extends JPanel {
 			SwingUtilities.invokeLater(() -> {
 				if (failure == null) {
 					bar.setValue(1000);
-					status.setText("Sent to " + device.getName() + ", Download folder.");
+					status.setText("On " + device.getName() + ", in the Download folder.");
 					status.setForeground(Theme.OK);
 				} else {
-					status.setText("<html>The device did not accept the file (" + failure + "). Check the cable and "
-							+ "that the device is unlocked, then send again, or copy by USB.</html>");
+					status.setText("<html>The device did not accept the files (" + failure + "). Check the cable and "
+							+ "that the device is unlocked, then transfer again, or copy by USB.</html>");
 					status.setForeground(Theme.ERR);
 					send.setEnabled(true);
 				}
 				revalidate();
 			});
 		}, "adb-push").start();
+	}
+
+	private static long sizeOf(final Path path) throws java.io.IOException {
+		if (!Files.isDirectory(path)) {
+			return Files.size(path);
+		}
+		try (java.util.stream.Stream<Path> walk = Files.walk(path)) {
+			long total = 0;
+			for (final Path file : (Iterable<Path>) walk.filter(Files::isRegularFile)::iterator) {
+				total += Files.size(file);
+			}
+			return total;
+		}
 	}
 
 	Path getPackageFile() {

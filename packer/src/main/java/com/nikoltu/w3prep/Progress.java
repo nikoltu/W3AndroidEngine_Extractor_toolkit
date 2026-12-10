@@ -55,6 +55,11 @@ public final class Progress {
 		this.copiedFiles.incrementAndGet();
 	}
 
+	/** Bytes of a file still being copied; {@link #fileCopied} with 0 then counts the file. */
+	public void bytesCopied(final long bytes) {
+		this.copiedBytes.addAndGet(bytes);
+	}
+
 	public void bytesVerified(final long bytes) {
 		this.verifiedBytes.addAndGet(bytes);
 	}

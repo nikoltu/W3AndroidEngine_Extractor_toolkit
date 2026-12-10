@@ -38,12 +38,10 @@ final class ConfirmOverlay extends JPanel {
 				return new Dimension(440, super.getPreferredSize().height);
 			}
 		};
-		card.add(Ui.label(title, Theme.bold(17f), Theme.TEXT));
+		card.add(Ui.label(title, Theme.serif(18f), Theme.GOLD));
 		card.add(Ui.text(text, Theme.SOFT));
 		final JButton keep = Ui.primary(keepLabel);
-		keep.setFont(Theme.bold(13f));
-		keep.putClientProperty("FlatLaf.style", "margin: 7,16,7,16; background: #C9A24A; foreground: #14110A;"
-				+ "borderColor: #C9A24A; hoverBackground: #E8C76A");
+		keep.setFont(Theme.serif(14f));
 		final JButton stop = Ui.button(stopLabel);
 		keep.addActionListener(e -> close());
 		stop.addActionListener(e -> {

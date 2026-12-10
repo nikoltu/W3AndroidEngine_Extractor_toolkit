@@ -46,11 +46,11 @@ public final class Ui {
 	}
 
 	public static JLabel title(final String text) {
-		return label(text, Theme.bold(22f), Theme.TEXT);
+		return label(text, Theme.serif(24f), Theme.GOLD);
 	}
 
 	public static JLabel heading(final String text) {
-		return label(text, Theme.bold(13f), Theme.TEXT);
+		return label(text, Theme.serif(14f), Theme.TEXT);
 	}
 
 	public static WrapText sub(final String text) {
@@ -71,33 +71,22 @@ public final class Ui {
 	}
 
 	public static JButton button(final String text) {
-		final JButton button = new JButton(text);
-		button.putClientProperty("FlatLaf.style", "margin: 6,14,6,14");
-		return button;
+		return new GameButton(text, false, 13f, 7, 16);
 	}
 
+	/** The one blue button of a screen: its next step. */
 	public static JButton primary(final String text) {
-		final JButton button = new JButton(text);
-		button.setFont(Theme.bold(15f));
-		button.putClientProperty("FlatLaf.style", "margin: 11,24,11,24;"
-				+ "background: #C9A24A; foreground: #14110A; borderColor: #C9A24A; focusedBorderColor: #E8C76A;"
-				+ "hoverBackground: #E8C76A; pressedBackground: #B8892E;"
-				+ "disabledBackground: #2E3644; disabledText: #7B7466; disabledBorderColor: #2E3644");
-		return button;
+		return new GameButton(text, true, 16f, 12, 28);
 	}
 
 	public static JButton outlineGold(final String text) {
-		final JButton button = new JButton(text);
-		button.setFont(Theme.bold(13f));
-		button.putClientProperty("FlatLaf.style", "margin: 6,16,6,16;"
-				+ "background: #2B2416; foreground: #E8C76A; borderColor: #C9A24A; hoverBackground: #3A3020");
-		return button;
+		return new GameButton(text, false, 13.5f, 8, 18);
 	}
 
 	public static JButton link(final String text, final Icon icon) {
 		final JButton button = new JButton(text, icon);
 		button.setFont(Theme.bold(13f));
-		button.setForeground(Theme.GOLD_HI);
+		button.setForeground(Theme.GOLD);
 		button.putClientProperty("JButton.buttonType", "borderless");
 		button.putClientProperty("FlatLaf.style", "margin: 4,4,4,4");
 		button.setHorizontalAlignment(JButton.LEFT);
@@ -106,7 +95,7 @@ public final class Ui {
 
 	public static JButton quiet(final String text) {
 		final JButton button = new JButton(text);
-		button.setForeground(Theme.SOFT);
+		button.setForeground(Theme.GOLD);
 		button.putClientProperty("JButton.buttonType", "borderless");
 		button.putClientProperty("FlatLaf.style", "margin: 4,10,4,10");
 		return button;
@@ -197,7 +186,7 @@ public final class Ui {
 				final Graphics2D g = (Graphics2D) graphics.create();
 				g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 				g.setColor(fill);
-				g.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+				g.fillRect(0, 0, getWidth(), getHeight());
 				g.dispose();
 				super.paintComponent(graphics);
 			}
@@ -218,7 +207,7 @@ public final class Ui {
 				final Graphics2D g = (Graphics2D) graphics.create();
 				g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 				g.setColor(fill);
-				g.fillRoundRect(0, 0, getWidth(), getHeight(), getHeight(), getHeight());
+				g.fillRect(0, 0, getWidth(), getHeight());
 				g.dispose();
 				super.paintComponent(graphics);
 			}

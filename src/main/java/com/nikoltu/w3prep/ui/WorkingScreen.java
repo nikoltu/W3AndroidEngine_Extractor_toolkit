@@ -24,7 +24,7 @@ final class WorkingScreen extends JPanel {
 	private static final long serialVersionUID = 1L;
 	final JButton cancelButton = Ui.button("Cancel");
 
-	private final JLabel percent = Ui.label("0%", Theme.bold(40f), Theme.TEXT);
+	private final JLabel percent = Ui.label("0%", Theme.serif(40f), Theme.GOLD);
 	private final JLabel timeLeft = Ui.label("Estimating time…", Theme.body(13f), Theme.SOFT);
 	private final JProgressBar bar = new JProgressBar(0, 1000);
 	private final JLabel files = stat();
@@ -43,7 +43,7 @@ final class WorkingScreen extends JPanel {
 		final JPanel header = new JPanel(new BorderLayout(16, 0));
 		header.setOpaque(false);
 		final JPanel titles = Ui.column(4);
-		titles.add(Ui.title("Making the package"));
+		titles.add(Ui.title("Preparing game files"));
 		titles.add(Ui.sub("You can keep using your PC. The game install is only read."));
 		header.add(titles, BorderLayout.CENTER);
 		final JPanel cancelBox = new JPanel(new BorderLayout());
@@ -62,7 +62,7 @@ final class WorkingScreen extends JPanel {
 		final JPanel progress = Ui.column(10);
 		progress.add(top);
 		this.bar.setPreferredSize(new Dimension(10, 10));
-		this.bar.getAccessibleContext().setAccessibleName("Package progress");
+		this.bar.getAccessibleContext().setAccessibleName("Progress");
 		progress.add(this.bar);
 		body.add(progress);
 
@@ -85,20 +85,22 @@ final class WorkingScreen extends JPanel {
 	}
 
 	private static JComponent statBox(final String name, final JLabel value) {
-		final RoundPanel box = new RoundPanel(new ColumnLayout(2), Theme.PANEL, Theme.RULE, 12, 12, 14);
+		final RoundPanel box = new RoundPanel(new ColumnLayout(2), Theme.PANEL, Theme.BRONZE_INNER, 0, 12, 14);
 		box.add(Ui.label(name, Theme.body(12f), Theme.MUTED));
 		box.add(value);
 		return box;
 	}
 
-	void reset(final boolean desktopFolder) {
+	void reset(final boolean storageCopy) {
 		this.phaseList.removeAll();
 		this.phases.clear();
 		this.phases.add(new PhaseRow("Check the game install", Progress.Phase.CHECK_INSTALL));
-		this.phases.add(new PhaseRow("Copy and check each file against the install", Progress.Phase.COPY));
-		this.phases.add(new PhaseRow("Read the package back and check every file", Progress.Phase.VERIFY));
-		if (desktopFolder) {
-			this.phases.add(new PhaseRow("Write the desktop folder", Progress.Phase.DESKTOP_FOLDER));
+		if (storageCopy) {
+			this.phases.add(new PhaseRow("Copy the game's storage", Progress.Phase.COPY));
+			this.phases.add(new PhaseRow("Read the copy back and check every file", Progress.Phase.VERIFY));
+		} else {
+			this.phases.add(new PhaseRow("Copy and check each file against the install", Progress.Phase.COPY));
+			this.phases.add(new PhaseRow("Read the ZIP back and check every file", Progress.Phase.VERIFY));
 		}
 		for (final PhaseRow row : this.phases) {
 			this.phaseList.add(row);
@@ -201,7 +203,7 @@ final class WorkingScreen extends JPanel {
 			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 			final int y = (getHeight() - 18) / 2;
 			g.setColor(this.color);
-			g.fillOval(0, y, 18, 18);
+			g.fillRect(1, y + 1, 16, 16);
 			if (this.check) {
 				new Glyph(Glyph.Shape.CHECK, 12, Theme.ON_GOLD).paintIcon(this, g, 3, y + 3);
 			}

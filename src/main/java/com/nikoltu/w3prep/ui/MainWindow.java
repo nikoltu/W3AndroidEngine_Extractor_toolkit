@@ -2,9 +2,7 @@ package com.nikoltu.w3prep.ui;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.GraphicsEnvironment;
 import java.awt.Image;
-import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.WindowAdapter;
@@ -16,9 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.imageio.ImageIO;
 import javax.swing.JFileChooser;
@@ -42,6 +38,7 @@ import com.nikoltu.w3prep.Packer;
 import com.nikoltu.w3prep.Progress;
 import com.nikoltu.w3prep.Settings;
 import com.nikoltu.w3prep.Sizes;
+import com.nikoltu.w3prep.StorageCopy;
 
 public final class MainWindow {
 	private static final String READY = "ready";
@@ -52,7 +49,7 @@ public final class MainWindow {
 
 	private final JFrame frame = new JFrame(AppInfo.NAME + " " + AppInfo.fullVersion());
 	private final CardLayout cards = new CardLayout();
-	private final JPanel screens = new JPanel(this.cards);
+	private final JPanel screens = new SkyPanel(this.cards);
 	private final AppLog log = AppLog.open(false);
 	private final Settings settings = Settings.load();
 	private final ReadyScreen ready = new ReadyScreen();
@@ -62,6 +59,7 @@ public final class MainWindow {
 	private final ConfirmOverlay overlay;
 
 	private Analysis analysis;
+	private StorageCopy.Plan storagePlan;
 	private Path outputFolder;
 	private Progress progress;
 	private Thread worker;
@@ -72,8 +70,6 @@ public final class MainWindow {
 
 	private MainWindow() {
 		this.overlay = new ConfirmOverlay(this.frame.getRootPane());
-		this.screens.setOpaque(true);
-		this.screens.setBackground(Theme.GROUND);
 		this.screens.add(this.ready, READY);
 		this.screens.add(this.working, WORKING);
 		this.screens.add(this.done, DONE);
@@ -87,8 +83,8 @@ public final class MainWindow {
 				requestClose();
 			}
 		});
-		this.frame.setMinimumSize(new Dimension(700, 560));
-		this.frame.setSize(760, 620);
+		this.frame.setMinimumSize(new Dimension(720, 600));
+		this.frame.setSize(800, 720);
 		this.frame.setLocationRelativeTo(null);
 		wire();
 	}
@@ -109,15 +105,12 @@ public final class MainWindow {
 		final Path savedOutput = this.settings.getOutputFolder();
 		this.outputFolder = (savedOutput != null) && Files.isDirectory(savedOutput) ? savedOutput
 				: GameInstall.defaultOutputFolder();
-		this.ready.setOutput(this.outputFolder.resolve("w3-data-classic.zip"));
-		this.ready.setAdvancedOpen(this.settings.isAdvancedOpen());
+		this.ready.setOutputFolder(this.outputFolder);
 
 		this.ready.helpButton.addActionListener(e -> openReadme());
 		this.ready.logButton.addActionListener(e -> openFolder(AppInfo.logFolder()));
 		this.ready.chooseInstallButton.addActionListener(e -> chooseInstall());
-		this.ready.chooseOldGameButton.addActionListener(e -> chooseOldGame());
 		this.ready.changeOutputButton.addActionListener(e -> chooseOutput());
-		this.ready.advancedButton.addActionListener(e -> toggleAdvanced());
 		this.ready.createButton.addActionListener(e -> startRun(false));
 		this.ready.onOptionsChanged(this::updateSummary);
 
@@ -184,7 +177,8 @@ public final class MainWindow {
 					for (final String line : opened.describeUnreadableNames()) {
 						this.log.info(line);
 					}
-					this.ready.showFound(install, opened.getVersion(), opened.getLocale());
+					this.ready.showFound(install, opened.getVersion(), opened.getLocale(),
+							opened.isOldGame() ? "MPQ archives" : "CASC storage");
 					updateSizes();
 					updateSummary();
 				});
@@ -195,53 +189,8 @@ public final class MainWindow {
 		});
 	}
 
-	private void chooseOldGame() {
-		if (this.analysis == null) {
-			return;
-		}
-		final JFileChooser chooser = new JFileChooser();
-		chooser.setDialogTitle("Choose the folder of the old game (with war3.mpq)");
-		chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-		if (this.analysis.getOldInstallFolder() != null) {
-			chooser.setCurrentDirectory(this.analysis.getOldInstallFolder().toFile());
-		}
-		if (chooser.showOpenDialog(this.frame) != JFileChooser.APPROVE_OPTION) {
-			return;
-		}
-		final Path picked = chooser.getSelectedFile().toPath();
-		final Analysis current = this.analysis;
-		runInBackground(() -> {
-			String language = null;
-			String size = null;
-			String error = null;
-			try {
-				current.attachOldInstall(picked);
-				language = current.getOldLanguage();
-				if (language == null) {
-					error = "The old game's config.txt does not name its language.";
-				} else {
-					size = Sizes.format(current.planOldLanguage(language, PackOptions.defaults()).getTotalBytes());
-				}
-			} catch (final PackException e) {
-				current.detachOldInstall();
-				error = e.getMessage();
-				language = null;
-			}
-			this.log.info("old game " + picked + ": " + (error == null ? "language " + language + ", " + size : error));
-			final String shownLanguage = language;
-			final String shownSize = size;
-			final String shownError = error;
-			SwingUtilities.invokeLater(() -> {
-				if (this.analysis == current) {
-					this.ready.setOldGame(picked, shownLanguage, shownSize, shownError);
-					updateSummary();
-				}
-			});
-		});
-	}
-
 	private void closeAnalysis() {
-		this.ready.setOldGame(null, null, null, null);
+		this.storagePlan = null;
 		if (this.analysis != null) {
 			try {
 				this.analysis.close();
@@ -251,47 +200,37 @@ public final class MainWindow {
 		}
 	}
 
-	private void toggleAdvanced() {
-		final boolean open = !this.ready.isAdvancedOpen();
-		this.ready.setAdvancedOpen(open);
-		this.settings.setAdvancedOpen(open);
-		this.settings.save();
-		if (open && (this.frame.getHeight() < 900)) {
-			final Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-			this.frame.setSize(this.frame.getWidth(), Math.min(980, screen.height - 40));
-			if (this.frame.getY() + this.frame.getHeight() > screen.y + screen.height) {
-				this.frame.setLocation(this.frame.getX(), Math.max(screen.y, (screen.y + screen.height)
-						- this.frame.getHeight()));
-			}
-		}
+	private PackOptions classicOptions() {
+		return new PackOptions(PackOptions.Content.FULL_CLASSIC, this.ready.isCinematics(),
+				java.util.EnumSet.noneOf(GraphicsSet.class), false);
 	}
 
 	private void updateSizes() {
+		String classicSize = "";
 		try {
-			final PackPlan full = this.analysis.planClassic(PackOptions.defaults());
-			final PackPlan melee = this.analysis.planClassic(new PackOptions(PackOptions.Content.MELEE_ONLY, false,
-					java.util.EnumSet.noneOf(GraphicsSet.class), false));
-			final PackPlan withMovies = this.analysis.planClassic(new PackOptions(PackOptions.Content.FULL_CLASSIC,
-					true, java.util.EnumSet.noneOf(GraphicsSet.class), false));
-			this.ready.setSizes(Sizes.format(full.getTotalBytes()), Sizes.format(melee.getTotalBytes()),
-					"+" + Sizes.format(withMovies.getTotalBytes() - full.getTotalBytes()));
+			classicSize = Sizes.format(this.analysis.planClassic(classicOptions()).getTotalBytes());
 		} catch (final PackException e) {
-			this.ready.setSizes("", "", "");
+			// shown by the summary
 		}
-		for (final GraphicsSet set : GraphicsSet.values()) {
-			final PackPlan plan = this.analysis.planSet(set);
-			this.ready.setSetAvailability(set, plan.getFileCount() > 0, Sizes.format(plan.getTotalBytes()));
-		}
-		final Map<String, String> languages = new LinkedHashMap<>();
-		for (final String language : this.analysis.getDownloadedLanguages()) {
+		this.storagePlan = null;
+		String reforgedSize = "–";
+		if (StorageCopy.isSupported(this.analysis)) {
 			try {
-				languages.put(language,
-						Sizes.format(this.analysis.planLanguage(language, PackOptions.defaults()).getTotalBytes()));
-			} catch (final PackException e) {
-				// Listed by its text file, so a pack can always be planned; one that can't is not offered.
+				this.storagePlan = StorageCopy.plan(this.analysis.getInstall());
+				reforgedSize = Sizes.format(this.storagePlan.getTotalBytes());
+				this.ready.setReforgedAvailable(true, "");
+			} catch (final IOException e) {
+				this.log.info("storage of " + this.analysis.getInstall() + " can't be listed: " + e.getMessage());
+				this.ready.setReforgedAvailable(false, "The game's storage could not be listed (" + e.getMessage()
+						+ ").");
 			}
+		} else {
+			this.ready.setReforgedAvailable(false, this.analysis.isOldGame()
+					? "Needs Warcraft III 1.31 or newer. This game keeps its files in MPQ archives; Classic has them all."
+					: "Needs Warcraft III 1.31 or newer. The launcher can't read the storage of "
+							+ this.analysis.getVersion() + " in place; Classic has its files.");
 		}
-		this.ready.setLanguages(languages, this.analysis.getLocale());
+		this.ready.setSizes(classicSize, reforgedSize);
 	}
 
 	private void updateSummary() {
@@ -299,24 +238,21 @@ public final class MainWindow {
 		if (this.analysis == null) {
 			return;
 		}
-		final PackOptions options = this.ready.readOptions();
 		try {
-			final List<PackPlan> plans = this.analysis.plans(options);
-			final PackPlan classic = plans.get(0);
-			long bytes = 0;
-			for (final PackPlan plan : plans) {
-				bytes += plan.getTotalBytes();
+			final long bytes;
+			final int files;
+			if (this.ready.getChoice() == ReadyScreen.Choice.REFORGED) {
+				bytes = this.storagePlan.getTotalBytes();
+				files = this.storagePlan.getFileCount();
+			} else {
+				final PackPlan classic = this.analysis.planClassic(classicOptions());
+				bytes = classic.getTotalBytes();
+				files = classic.getFileCount();
+				this.ready.setSizes(Sizes.format(bytes), this.storagePlan == null ? "–"
+						: Sizes.format(this.storagePlan.getTotalBytes()));
 			}
 			final StringBuilder text = new StringBuilder();
-			text.append(options.getContent() == PackOptions.Content.FULL_CLASSIC ? "Full Classic" : "Melee only");
-			if (options.isMovies()) {
-				text.append(" + movies");
-			}
-			text.append(" · ").append(Sizes.count(classic.getFileCount())).append(" files · ")
-					.append(Sizes.format(classic.getTotalBytes()));
-			for (int i = 1; i < plans.size(); i++) {
-				text.append(" · + ").append(plans.get(i).getLabel()).append(" package");
-			}
+			text.append(Sizes.count(files)).append(" files · ").append(Sizes.format(bytes));
 			final long seconds = (long) ((bytes * 1.15) / ESTIMATED_BYTES_PER_SECOND);
 			text.append(" · ").append(Sizes.duration(seconds));
 			final long free = GameInstall.freeSpace(this.outputFolder);
@@ -335,13 +271,13 @@ public final class MainWindow {
 
 	private void chooseOutput() {
 		final JFileChooser chooser = new JFileChooser(this.outputFolder.toFile());
-		chooser.setDialogTitle("Choose where to save the package");
+		chooser.setDialogTitle("Choose where to save the game files");
 		chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
 		if (chooser.showOpenDialog(this.frame) == JFileChooser.APPROVE_OPTION) {
 			this.outputFolder = chooser.getSelectedFile().toPath();
 			this.settings.setOutputFolder(this.outputFolder);
 			this.settings.save();
-			this.ready.setOutput(this.outputFolder.resolve("w3-data-classic.zip"));
+			this.ready.setOutputFolder(this.outputFolder);
 			updateSummary();
 		}
 	}
@@ -351,7 +287,11 @@ public final class MainWindow {
 			show(READY);
 			return;
 		}
-		final PackOptions options = this.ready.readOptions();
+		if (this.ready.getChoice() == ReadyScreen.Choice.REFORGED) {
+			startCopy();
+			return;
+		}
+		final PackOptions options = classicOptions();
 		final List<PackPlan> plans;
 		try {
 			plans = this.analysis.plans(options);
@@ -359,9 +299,7 @@ public final class MainWindow {
 			for (final PackPlan plan : plans) {
 				bytes += plan.getTotalBytes();
 			}
-			GameInstall.checkOutput(this.outputFolder, this.analysis.getInstall(),
-					options.isDesktopFolder() ? bytes * 2 : bytes);
-			this.analysis.checkOutputOutsideOldGame(this.outputFolder);
+			GameInstall.checkOutput(this.outputFolder, this.analysis.getInstall(), bytes);
 		} catch (final PackException e) {
 			show(READY);
 			this.ready.setPackageError(e.getMessage());
@@ -373,15 +311,7 @@ public final class MainWindow {
 			bytes += plan.getTotalBytes();
 			files += plan.getFileCount();
 		}
-		final Progress run = new Progress(bytes, files, options.isDesktopFolder());
-		this.progress = run;
-		this.working.reset(options.isDesktopFolder());
-		show(WORKING);
-		this.startedAt = System.currentTimeMillis();
-		this.speedSamples.clear();
-		this.timer = new Timer(100, e -> tick());
-		this.timer.start();
-
+		final Progress run = begin(bytes, files, false);
 		final Analysis current = this.analysis;
 		final Path output = this.outputFolder;
 		this.worker = new Thread(() -> {
@@ -401,6 +331,51 @@ public final class MainWindow {
 			}
 		}, "packer");
 		this.worker.start();
+	}
+
+	private void startCopy() {
+		final StorageCopy.Plan plan = this.storagePlan;
+		if (plan == null) {
+			show(READY);
+			return;
+		}
+		final Progress run = begin(plan.getTotalBytes(), plan.getFileCount(), true);
+		final Path output = this.outputFolder;
+		this.worker = new Thread(() -> {
+			try {
+				this.log.info("copying the game's storage, " + plan.getFileCount() + " files, "
+						+ Sizes.format(plan.getTotalBytes()) + ", to " + output);
+				final Path target = StorageCopy.copy(plan, output, run, this.log);
+				this.log.info("storage copy done, " + target);
+				SwingUtilities.invokeLater(() -> {
+					endRun();
+					this.done.showCopy(target, plan.getFileCount(), plan.getTotalBytes());
+					show(DONE);
+				});
+			} catch (final PackCancelledException e) {
+				this.log.info("cancelled, unfinished copy deleted");
+				SwingUtilities.invokeLater(this::stopped);
+			} catch (final PackException e) {
+				this.log.info(e.getMessage());
+				SwingUtilities.invokeLater(() -> failedWith(e));
+			} catch (final IOException | RuntimeException e) {
+				this.log.error("could not copy the game's storage", e);
+				SwingUtilities.invokeLater(() -> writeFailed(e));
+			}
+		}, "storage-copy");
+		this.worker.start();
+	}
+
+	private Progress begin(final long bytes, final int files, final boolean storageCopy) {
+		final Progress run = new Progress(bytes, files, false);
+		this.progress = run;
+		this.working.reset(storageCopy);
+		show(WORKING);
+		this.startedAt = System.currentTimeMillis();
+		this.speedSamples.clear();
+		this.timer = new Timer(100, e -> tick());
+		this.timer.start();
+		return run;
 	}
 
 	private void tick() {
@@ -467,7 +442,7 @@ public final class MainWindow {
 			this.ready.setPackageError(e.getMessage());
 			return;
 		default:
-			this.failed.showProblem("The package was not made", e.getMessage(),
+			this.failed.showProblem("The game files were not prepared", e.getMessage(),
 					"Check that the drive has free space and is not removed while packing, then try again.", null);
 			break;
 		}
@@ -477,18 +452,18 @@ public final class MainWindow {
 	private void writeFailed(final Exception e) {
 		endRun();
 		final long free = GameInstall.freeSpace(this.outputFolder);
-		this.failed.showProblem("The package could not be written",
+		this.failed.showProblem("The game files could not be written",
 				"Writing to " + this.outputFolder + " failed (" + e.getMessage() + ").",
 				"Check that the drive has free space (" + (free >= 0 ? Sizes.format(free) + " free now" : "unknown")
-						+ ") and is not removed while packing. Or choose another place for the package.",
+						+ ") and is not removed while working. Or choose another place to save to.",
 				e.toString());
 		show(FAILED);
 	}
 
 	private void confirmStop(final boolean thenExit) {
-		this.overlay.ask("Stop and delete the unfinished package?",
-				"The half-written package is deleted. Your game install is not affected. You can start again any "
-						+ "time; a full run takes a minute or two.",
+		this.overlay.ask("Stop and delete the unfinished files?",
+				"What was written so far is deleted. Your game install is not affected. You can start again any "
+						+ "time.",
 				"Keep going", "Stop and delete", () -> {
 					this.exitAfterStop = thenExit;
 					if (this.progress != null) {

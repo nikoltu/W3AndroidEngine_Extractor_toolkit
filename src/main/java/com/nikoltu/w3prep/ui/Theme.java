@@ -13,41 +13,50 @@ import javax.swing.UIManager;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 
+/** The colours of the Android launcher's game data screen, so the PC tool looks like the same product. */
 public final class Theme {
-	public static final Color GROUND = new Color(0x0D1016);
-	public static final Color PANEL = new Color(0x161B24);
-	public static final Color PANEL_2 = new Color(0x11151C);
-	public static final Color EDGE = new Color(0x2E3644);
-	public static final Color BRONZE = new Color(0x3A3322);
-	public static final Color RULE = new Color(0x262D39);
-	public static final Color FIELD_EDGE = new Color(0x3D4656);
-	public static final Color BUTTON = new Color(0x1C2230);
+	public static final Color SKY_TOP = new Color(0x121A3A);
+	public static final Color SKY_MIDDLE = new Color(0x070A18);
+	public static final Color SKY_EDGE = new Color(0x030409);
+	public static final Color GROUND = SKY_MIDDLE;
+	public static final Color PANEL = new Color(0x05060C);
+	public static final Color PANEL_2 = new Color(0x0A0B10);
+	public static final Color BRONZE = new Color(0x73590A);
+	public static final Color BRONZE_INNER = new Color(0x46412D);
+	public static final Color EDGE = BRONZE_INNER;
+	public static final Color RULE = new Color(0x2C2B27);
+	public static final Color FIELD_EDGE = BRONZE_INNER;
 	public static final Color TEXT = new Color(0xECE3CF);
-	public static final Color SOFT = new Color(0xCFC6B2);
+	public static final Color SOFT = new Color(0xD3C9B3);
 	public static final Color MUTED = new Color(0xA9A190);
-	public static final Color DIM = new Color(0x7B7466);
-	public static final Color GOLD = new Color(0xC9A24A);
-	public static final Color GOLD_HI = new Color(0xE8C76A);
-	public static final Color GOLD_WASH = new Color(0x2B2416);
+	public static final Color DIM = new Color(0x5C5A52);
+	public static final Color GOLD = new Color(0xE8C76A);
+	public static final Color GOLD_HI = new Color(0xF4DA8E);
+	public static final Color GOLD_WASH = new Color(0x15120A);
 	public static final Color ON_GOLD = new Color(0x14110A);
+	public static final Color BLUE_TOP = new Color(0x14239A);
+	public static final Color BLUE_BOTTOM = new Color(0x000039);
+	public static final Color BLUE_EDGE = new Color(0x2B3FBF);
 	public static final Color OK = new Color(0x8FD49E);
-	public static final Color OK_BG = new Color(0x16281C);
-	public static final Color WARN = new Color(0xE9B865);
-	public static final Color WARN_BG = new Color(0x2D2414);
-	public static final Color ERR = new Color(0xF08A7A);
-	public static final Color ERR_BG = new Color(0x2C1714);
-	public static final Color ERR_EDGE = new Color(0x6A3A33);
+	public static final Color OK_BG = new Color(0x102416);
+	public static final Color OK_EDGE = new Color(0x2F5A3A);
+	public static final Color WARN = GOLD;
+	public static final Color WARN_BG = new Color(0x1E1A0C);
+	public static final Color ERR = new Color(0xE29A9A);
+	public static final Color ERR_BG = new Color(0x240E0C);
+	public static final Color ERR_EDGE = new Color(0x8A1E14);
 
 	private static Font body;
 	private static Font mono;
+	private static String serif;
 
 	private Theme() {
 	}
 
 	public static void install() {
 		final Map<String, String> extra = new HashMap<>();
-		extra.put("@accentColor", "#C9A24A");
-		extra.put("@background", "#0D1016");
+		extra.put("@accentColor", "#E8C76A");
+		extra.put("@background", "#070A18");
 		extra.put("@foreground", "#ECE3CF");
 		FlatLaf.setGlobalExtraDefaults(extra);
 		FlatDarkLaf.setup();
@@ -56,40 +65,49 @@ public final class Theme {
 		body = base.deriveFont(13f);
 		UIManager.put("defaultFont", body);
 		mono = pickMono(12f);
+		serif = pickSerif();
 
 		UIManager.put("Panel.background", GROUND);
 		UIManager.put("RootPane.background", GROUND);
 		UIManager.put("TitlePane.background", PANEL);
 		UIManager.put("TitlePane.inactiveBackground", PANEL);
-		UIManager.put("TitlePane.foreground", SOFT);
+		UIManager.put("TitlePane.foreground", GOLD);
 		UIManager.put("Label.foreground", TEXT);
-		UIManager.put("Component.arc", 12);
-		UIManager.put("Button.arc", 12);
+		UIManager.put("Component.arc", 0);
+		UIManager.put("Button.arc", 0);
+		UIManager.put("CheckBox.arc", 0);
+		UIManager.put("ProgressBar.arc", 0);
+		UIManager.put("TextComponent.arc", 0);
 		UIManager.put("Component.borderColor", FIELD_EDGE);
 		UIManager.put("Component.focusedBorderColor", GOLD);
-		UIManager.put("Component.focusColor", new Color(0x66C9A24A, true));
-		UIManager.put("Button.background", BUTTON);
-		UIManager.put("Button.foreground", TEXT);
-		UIManager.put("Button.borderColor", FIELD_EDGE);
-		UIManager.put("Button.hoverBackground", new Color(0x252C3C));
-		UIManager.put("Button.default.background", GOLD);
-		UIManager.put("Button.default.foreground", ON_GOLD);
-		UIManager.put("Button.default.borderColor", GOLD);
-		UIManager.put("Button.default.hoverBackground", GOLD_HI);
-		UIManager.put("Button.default.focusedBorderColor", GOLD_HI);
-		UIManager.put("TextField.background", PANEL_2);
-		UIManager.put("TextField.inactiveBackground", PANEL_2);
+		UIManager.put("Component.focusColor", new Color(0x66E8C76A, true));
+		UIManager.put("Button.background", PANEL);
+		UIManager.put("Button.foreground", GOLD);
+		UIManager.put("Button.borderColor", BRONZE);
+		UIManager.put("Button.default.foreground", GOLD);
+		UIManager.put("Button.default.focusedForeground", GOLD);
+		UIManager.put("Button.default.hoverForeground", GOLD_HI);
+		UIManager.put("TextField.background", PANEL);
+		UIManager.put("TextField.inactiveBackground", PANEL);
 		UIManager.put("TextField.foreground", TEXT);
 		UIManager.put("TextField.inactiveForeground", TEXT);
 		UIManager.put("ProgressBar.foreground", GOLD);
-		UIManager.put("ProgressBar.background", PANEL_2);
-		UIManager.put("ProgressBar.arc", 10);
+		UIManager.put("ProgressBar.background", PANEL);
 		UIManager.put("ScrollPane.background", GROUND);
-		UIManager.put("ScrollBar.track", GROUND);
-		UIManager.put("ScrollBar.thumb", EDGE);
+		UIManager.put("ScrollBar.track", PANEL);
+		UIManager.put("ScrollBar.thumb", BRONZE_INNER);
 		UIManager.put("ScrollBar.width", 10);
 		UIManager.put("CheckBox.foreground", TEXT);
 		UIManager.put("RadioButton.foreground", TEXT);
+		UIManager.put("CheckBox.icon.background", PANEL);
+		UIManager.put("CheckBox.icon.borderColor", BRONZE);
+		UIManager.put("CheckBox.icon.selectedBackground", PANEL);
+		UIManager.put("CheckBox.icon.selectedBorderColor", GOLD);
+		UIManager.put("CheckBox.icon.checkmarkColor", GOLD);
+		UIManager.put("CheckBox.icon.hoverBorderColor", GOLD);
+		UIManager.put("CheckBox.icon.focusedBorderColor", GOLD);
+		UIManager.put("CheckBox.icon.disabledBackground", PANEL_2);
+		UIManager.put("CheckBox.icon.disabledBorderColor", RULE);
 		UIManager.put("ToolTip.background", PANEL);
 		UIManager.put("ToolTip.foreground", TEXT);
 	}
@@ -105,12 +123,30 @@ public final class Theme {
 		return new Font(Font.MONOSPACED, Font.PLAIN, Math.round(size));
 	}
 
+	/** The launcher writes its titles and buttons in a bold serif; the game's own font is not ours to ship. */
+	private static String pickSerif() {
+		final List<String> families = Arrays
+				.asList(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
+		for (final String name : Arrays.asList("Georgia", "Palatino Linotype", "Book Antiqua", "Palatino",
+				"DejaVu Serif", "Liberation Serif")) {
+			if (families.contains(name)) {
+				return name;
+			}
+		}
+		return Font.SERIF;
+	}
+
 	public static Font body(final float size) {
 		return body.deriveFont(size);
 	}
 
 	public static Font bold(final float size) {
 		return body.deriveFont(Font.BOLD, size);
+	}
+
+	/** Titles and buttons, as in the launcher. */
+	public static Font serif(final float size) {
+		return new Font(serif == null ? Font.SERIF : serif, Font.BOLD, Math.round(size)).deriveFont(size);
 	}
 
 	public static Font mono() {

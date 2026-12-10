@@ -97,7 +97,7 @@ public final class Adb {
 		return parseDevices(run(10, "devices", "-l"));
 	}
 
-	static List<Device> parseDevices(final String output) {
+	public static List<Device> parseDevices(final String output) {
 		final List<Device> devices = new ArrayList<>();
 		for (final String rawLine : output.split("\\R")) {
 			final String line = rawLine.trim();
@@ -120,11 +120,33 @@ public final class Adb {
 	}
 
 	public static String pushCommand(final Path file) {
-		return "adb push " + file.getFileName() + " " + REMOTE_FOLDER;
+		final String name = file.getFileName().toString();
+		return "adb push " + (name.contains(" ") ? "\"" + name + "\"" : name) + " " + REMOTE_FOLDER;
 	}
 
-	public void push(final Device device, final Path file, final LongConsumer progress) throws IOException {
-		final String remote = REMOTE_FOLDER + file.getFileName();
+	/** Pushes a file, or a folder file by file, into the device's Download folder; progress counts bytes sent. */
+	public void push(final Device device, final Path local, final LongConsumer progress) throws IOException {
+		if (!Files.isDirectory(local)) {
+			pushFile(device, local, REMOTE_FOLDER + local.getFileName(), progress);
+			return;
+		}
+		final List<Path> files = new ArrayList<>();
+		try (java.util.stream.Stream<Path> walk = Files.walk(local)) {
+			walk.filter(Files::isRegularFile).sorted().forEach(files::add);
+		}
+		final String remoteRoot = REMOTE_FOLDER + local.getFileName();
+		long sent = 0;
+		for (final Path file : files) {
+			final long before = sent;
+			final String remote = remoteRoot + "/" + local.relativize(file).toString().replace('\\', '/');
+			pushFile(device, file, remote, arrived -> progress.accept(arrived < 0 ? -1 : before + arrived));
+			sent += Files.size(file);
+		}
+		progress.accept(sent);
+	}
+
+	private void pushFile(final Device device, final Path file, final String remote, final LongConsumer progress)
+			throws IOException {
 		final long size = Files.size(file);
 		final Process process = new ProcessBuilder(this.executable.toString(), "-s", device.getSerial(), "push",
 				file.toString(), remote).redirectErrorStream(true).start();
@@ -154,7 +176,8 @@ public final class Adb {
 
 	private long remoteSize(final Device device, final String remote) {
 		try {
-			return Long.parseLong(run(10, "-s", device.getSerial(), "shell", "stat", "-c", "%s", remote).trim());
+			return Long.parseLong(
+					run(10, "-s", device.getSerial(), "shell", "stat", "-c", "%s", "'" + remote + "'").trim());
 		} catch (final IOException | NumberFormatException e) {
 			return -1;
 		}
