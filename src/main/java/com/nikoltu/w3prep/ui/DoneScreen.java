@@ -44,8 +44,8 @@ final class DoneScreen extends JPanel {
 		super(new BorderLayout());
 		this.log = log;
 		setOpaque(false);
-		final JPanel body = Ui.column(18);
-		body.setBorder(BorderFactory.createEmptyBorder(22, 32, 20, 32));
+		final JPanel body = Ui.column(12);
+		body.setBorder(BorderFactory.createEmptyBorder(14, 24, 12, 24));
 
 		final JLabel badge = new JLabel(new Glyph(Glyph.Shape.CHECK, 40, Theme.OK, Theme.OK_BG));
 		final JPanel titles = Ui.column(2);
@@ -221,7 +221,7 @@ final class DoneScreen extends JPanel {
 			this.adbCard.add(command);
 			final JButton send = Ui.primary("Transfer to device");
 			send.addActionListener(e -> send(device, send));
-			this.adbCard.add(Ui.row(0, send));
+			this.adbCard.add(Ui.centered(0, send));
 			this.adbCard.add(Ui.label("It goes to the Download folder. Then steps 3 and 4.", Theme.body(12f),
 					Theme.MUTED));
 		} else {
@@ -244,7 +244,7 @@ final class DoneScreen extends JPanel {
 	private JPanel checkAgain() {
 		final JButton again = Ui.button("Check again");
 		again.addActionListener(e -> checkAdb());
-		return Ui.row(0, again);
+		return Ui.centered(0, again);
 	}
 
 	private void send(final Adb.Device device, final JButton send) {

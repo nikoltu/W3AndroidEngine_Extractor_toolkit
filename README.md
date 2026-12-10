@@ -94,11 +94,11 @@ Java 17 or newer installed.
    macOS, and Wine, Lutris, Bottles, Steam and CrossOver folders on Linux and macOS. If it doesn't, press
    **Choose…** once and pick the game's folder: the one with `Data` and `.build.info`, or for an old game the one
    with `war3.mpq`. The chips under the folder show the version, the storage and the language it found.
-2. **Choose Classic or Reforged / DE.** Each shows its size. Reforged / DE is greyed out, with the reason, for a
+2. **Game files: choose Classic or Reforged / DE.** Each shows its size. Reforged / DE is greyed out, with the reason, for a
    game older than 1.31. For Classic, tick **Cinematics** if you want the campaign movies.
 3. **Save to.** Your **Downloads** folder by default; **Change…** picks another. The line below shows the number
    of files, the size, the time it takes and the free space.
-4. Press **Prepare game files**. Classic takes a minute or two; Reforged / DE about 10–20 minutes for 34 GB.
+4. Press **Start**. Classic takes a minute or two; Reforged / DE about 10–20 minutes for 34 GB.
    **Cancel** stops and deletes what was written so far.
 
 <img src="docs/reforged.png" alt="Reforged / DE chosen: the game's own storage, 33.14 GB, saved as the Warcraft III folder" width="48%">&nbsp;

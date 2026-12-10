@@ -17,7 +17,7 @@ final class OptionRow extends RoundPanel {
 	private final boolean highlightSelection;
 
 	OptionRow(final AbstractButton button, final String descriptionText, final boolean highlightSelection) {
-		super(new BorderLayout(10, 0), null, Theme.RULE, 10, 9, 12);
+		super(new BorderLayout(10, 0), null, Theme.RULE, 0, 7, 10);
 		this.button = button;
 		this.highlightSelection = highlightSelection;
 		button.setFont(Theme.bold(13f));

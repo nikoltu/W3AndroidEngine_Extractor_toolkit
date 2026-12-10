@@ -31,11 +31,11 @@ public final class Ui {
 	}
 
 	public static RoundPanel card() {
-		return new RoundPanel(new ColumnLayout(10), Theme.PANEL, Theme.BRONZE, 12, 14, 18);
+		return new RoundPanel(new ColumnLayout(8), Theme.PANEL, Theme.BRONZE, 0, 10, 14);
 	}
 
 	public static RoundPanel quietCard() {
-		return new RoundPanel(new ColumnLayout(10), Theme.PANEL_2, Theme.RULE, 12, 14, 18);
+		return new RoundPanel(new ColumnLayout(8), Theme.PANEL_2, Theme.RULE, 0, 10, 14);
 	}
 
 	public static JLabel label(final String text, final Font font, final Color color) {
@@ -46,7 +46,7 @@ public final class Ui {
 	}
 
 	public static JLabel title(final String text) {
-		return label(text, Theme.serif(24f), Theme.GOLD);
+		return label(text, Theme.serif(21f), Theme.GOLD);
 	}
 
 	public static JLabel heading(final String text) {
@@ -71,16 +71,16 @@ public final class Ui {
 	}
 
 	public static JButton button(final String text) {
-		return new GameButton(text, false, 13f, 7, 16);
+		return new GameButton(text, false, 13f, 5, 14);
 	}
 
 	/** The one blue button of a screen: its next step. */
 	public static JButton primary(final String text) {
-		return new GameButton(text, true, 16f, 12, 28);
+		return new GameButton(text, true, 15f, 9, 24);
 	}
 
 	public static JButton outlineGold(final String text) {
-		return new GameButton(text, false, 13.5f, 8, 18);
+		return new GameButton(text, false, 13.5f, 6, 16);
 	}
 
 	public static JButton link(final String text, final Icon icon) {
@@ -122,6 +122,16 @@ public final class Ui {
 			row.add(parts[i]);
 		}
 		row.add(Box.createHorizontalGlue());
+		return row;
+	}
+
+	/** Buttons in the middle of their row, as the launcher places a card's buttons. */
+	public static JPanel centered(final int gap, final Component... parts) {
+		final JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, gap, 0));
+		row.setOpaque(false);
+		for (final Component part : parts) {
+			row.add(part);
+		}
 		return row;
 	}
 
@@ -219,7 +229,7 @@ public final class Ui {
 	}
 
 	public static RoundPanel notice(final String text, final Color fill, final Color color) {
-		final RoundPanel strip = new RoundPanel(new ColumnLayout(0), fill, null, 12, 9, 14);
+		final RoundPanel strip = new RoundPanel(new ColumnLayout(0), fill, null, 0, 7, 12);
 		strip.add(text(text, color));
 		return strip;
 	}

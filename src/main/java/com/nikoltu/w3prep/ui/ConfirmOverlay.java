@@ -1,6 +1,5 @@
 package com.nikoltu.w3prep.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -27,7 +26,7 @@ final class ConfirmOverlay extends JPanel {
 	void ask(final String title, final String text, final String keepLabel, final String stopLabel,
 			final Runnable onStop) {
 		removeAll();
-		final RoundPanel card = new RoundPanel(new ColumnLayout(14), Theme.PANEL, Theme.BRONZE, 14, 22, 24) {
+		final RoundPanel card = new RoundPanel(new ColumnLayout(10), Theme.PANEL, Theme.BRONZE, 0, 16, 20) {
 			private static final long serialVersionUID = 1L;
 
 			@Override
@@ -48,10 +47,7 @@ final class ConfirmOverlay extends JPanel {
 			close();
 			onStop.run();
 		});
-		final JPanel buttons = new JPanel(new BorderLayout());
-		buttons.setOpaque(false);
-		buttons.add(Ui.row(10, keep, stop), BorderLayout.EAST);
-		card.add(buttons);
+		card.add(Ui.centered(10, keep, stop));
 		add(card);
 		this.root.setGlassPane(this);
 		setVisible(true);

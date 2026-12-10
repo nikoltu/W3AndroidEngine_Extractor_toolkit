@@ -26,8 +26,8 @@ final class FailedScreen extends JPanel {
 	FailedScreen() {
 		super(new BorderLayout());
 		setOpaque(false);
-		final JPanel body = Ui.column(18);
-		body.setBorder(BorderFactory.createEmptyBorder(22, 32, 20, 32));
+		final JPanel body = Ui.column(12);
+		body.setBorder(BorderFactory.createEmptyBorder(14, 24, 12, 24));
 
 		final JPanel titles = Ui.column(2);
 		titles.add(this.title);

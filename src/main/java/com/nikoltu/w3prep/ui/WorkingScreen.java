@@ -24,25 +24,25 @@ final class WorkingScreen extends JPanel {
 	private static final long serialVersionUID = 1L;
 	final JButton cancelButton = Ui.button("Cancel");
 
-	private final JLabel percent = Ui.label("0%", Theme.serif(40f), Theme.GOLD);
+	private final JLabel percent = Ui.label("0%", Theme.serif(32f), Theme.GOLD);
 	private final JLabel timeLeft = Ui.label("Estimating time…", Theme.body(13f), Theme.SOFT);
 	private final JProgressBar bar = new JProgressBar(0, 1000);
 	private final JLabel files = stat();
 	private final JLabel size = stat();
 	private final JLabel speed = stat();
-	private final JPanel phaseList = Ui.column(8);
+	private final JPanel phaseList = Ui.column(6);
 	private final List<PhaseRow> phases = new ArrayList<>();
 	private final JLabel current = Ui.label(" ", Theme.mono(), Theme.MUTED);
 
 	WorkingScreen() {
 		super(new BorderLayout());
 		setOpaque(false);
-		final JPanel body = Ui.column(22);
-		body.setBorder(BorderFactory.createEmptyBorder(22, 32, 24, 32));
+		final JPanel body = Ui.column(14);
+		body.setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
 
 		final JPanel header = new JPanel(new BorderLayout(16, 0));
 		header.setOpaque(false);
-		final JPanel titles = Ui.column(4);
+		final JPanel titles = Ui.column(2);
 		titles.add(Ui.title("Preparing game files"));
 		titles.add(Ui.sub("You can keep using your PC. The game install is only read."));
 		header.add(titles, BorderLayout.CENTER);
@@ -59,7 +59,7 @@ final class WorkingScreen extends JPanel {
 		leftBox.setOpaque(false);
 		leftBox.add(this.timeLeft, BorderLayout.SOUTH);
 		top.add(leftBox, BorderLayout.EAST);
-		final JPanel progress = Ui.column(10);
+		final JPanel progress = Ui.column(6);
 		progress.add(top);
 		this.bar.setPreferredSize(new Dimension(10, 10));
 		this.bar.getAccessibleContext().setAccessibleName("Progress");
@@ -85,7 +85,7 @@ final class WorkingScreen extends JPanel {
 	}
 
 	private static JComponent statBox(final String name, final JLabel value) {
-		final RoundPanel box = new RoundPanel(new ColumnLayout(2), Theme.PANEL, Theme.BRONZE_INNER, 0, 12, 14);
+		final RoundPanel box = new RoundPanel(new ColumnLayout(2), Theme.PANEL, Theme.BRONZE_INNER, 0, 8, 12);
 		box.add(Ui.label(name, Theme.body(12f), Theme.MUTED));
 		box.add(value);
 		return box;
@@ -153,7 +153,7 @@ final class WorkingScreen extends JPanel {
 		private final Dot dot = new Dot();
 
 		PhaseRow(final String text, final Progress.Phase phase) {
-			super(new BorderLayout(12, 0), Theme.PANEL_2, Theme.RULE, 12, 9, 14);
+			super(new BorderLayout(12, 0), Theme.PANEL_2, Theme.RULE, 0, 6, 12);
 			this.phase = phase;
 			this.name = Ui.label(text, Theme.body(13f), Theme.MUTED);
 			add(this.dot, BorderLayout.WEST);

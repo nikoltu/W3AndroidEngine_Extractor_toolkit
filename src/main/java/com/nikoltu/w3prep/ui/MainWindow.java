@@ -83,8 +83,8 @@ public final class MainWindow {
 				requestClose();
 			}
 		});
-		this.frame.setMinimumSize(new Dimension(720, 600));
-		this.frame.setSize(800, 720);
+		this.frame.setMinimumSize(new Dimension(680, 420));
+		this.frame.setSize(760, 600);
 		this.frame.setLocationRelativeTo(null);
 		wire();
 	}
@@ -136,6 +136,7 @@ public final class MainWindow {
 				if (found == null) {
 					this.log.info("no install found in the usual places");
 					this.ready.showInstallProblem(null, null, true);
+					fitHeight();
 				} else {
 					openInstall(found);
 				}
@@ -158,6 +159,7 @@ public final class MainWindow {
 				this.log.info("picked " + picked + ": " + e.getMessage());
 				closeAnalysis();
 				this.ready.showInstallProblem(picked, e.getMessage(), false);
+				fitHeight();
 			}
 		}
 	}
@@ -181,10 +183,14 @@ public final class MainWindow {
 							opened.isOldGame() ? "MPQ archives" : "CASC storage");
 					updateSizes();
 					updateSummary();
+					fitHeight();
 				});
 			} catch (final PackException e) {
 				this.log.error("install " + install + ": " + e.getMessage(), e.getCause() == null ? e : e.getCause());
-				SwingUtilities.invokeLater(() -> this.ready.showInstallProblem(install, e.getMessage(), false));
+				SwingUtilities.invokeLater(() -> {
+					this.ready.showInstallProblem(install, e.getMessage(), false);
+					fitHeight();
+				});
 			}
 		});
 	}
@@ -513,6 +519,39 @@ public final class MainWindow {
 			this.screens.repaint();
 			main.requestFocusInWindow();
 		});
+		fitHeight();
+	}
+
+	/**
+	 * The window takes the height its screen needs, so no screen shows an empty lower half. Twice, because wrapped
+	 * text learns its width only from the first layout.
+	 */
+	private void fitHeight() {
+		SwingUtilities.invokeLater(() -> {
+			fitHeightNow();
+			SwingUtilities.invokeLater(this::fitHeightNow);
+		});
+	}
+
+	private void fitHeightNow() {
+		java.awt.Component screen = null;
+		for (final java.awt.Component child : this.screens.getComponents()) {
+			if (child.isVisible()) {
+				screen = child;
+			}
+		}
+		if ((screen == null) || (this.screens.getHeight() <= 0)) {
+			return;
+		}
+		this.screens.validate();
+		final int chrome = this.frame.getHeight() - this.screens.getHeight();
+		final int available = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
+		final int height = Math.max(this.frame.getMinimumSize().height,
+				Math.min(available, screen.getPreferredSize().height + chrome));
+		if (height != this.frame.getHeight()) {
+			this.frame.setSize(this.frame.getWidth(), height);
+			this.frame.validate();
+		}
 	}
 
 	private static void runInBackground(final Runnable task) {

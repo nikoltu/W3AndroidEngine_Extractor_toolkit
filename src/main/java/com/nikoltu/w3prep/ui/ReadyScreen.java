@@ -31,18 +31,18 @@ final class ReadyScreen extends JPanel {
 	final JButton logButton = Ui.quiet("Log folder");
 	final JButton chooseInstallButton = Ui.button("Choose…");
 	final JButton changeOutputButton = Ui.button("Change…");
-	final JButton createButton = Ui.primary("Prepare game files");
+	final JButton createButton = Ui.primary("Start");
 
 	private final JLabel title = Ui.title("Prepare game files");
 	private final WrapText subtitle = Ui.sub("");
 	private final RoundPanel installCard = Ui.card();
 	private final JTextField installField = Ui.pathField("Game install folder");
-	private final JPanel installStatus = Ui.column(8);
+	private final JPanel installStatus = Ui.column(6);
 	private final RoundPanel prepareCard = Ui.card();
 	private final JTextField outputField = Ui.pathField("Save to");
 	private final WrapText summary = Ui.text("", Theme.SOFT);
 	private final JPanel packageError = Ui.column(0);
-	private final JPanel prepareBody = Ui.column(12);
+	private final JPanel prepareBody = Ui.column(8);
 	private final WrapText preparePlaceholder = Ui.text("Shown after a game install is found.", Theme.DIM);
 
 	private final JRadioButton classic = new JRadioButton("Classic", true);
@@ -58,7 +58,7 @@ final class ReadyScreen extends JPanel {
 
 		final JPanel header = new JPanel(new BorderLayout(16, 0));
 		header.setOpaque(false);
-		final JPanel titles = Ui.column(4);
+		final JPanel titles = Ui.column(2);
 		titles.add(this.title);
 		titles.add(this.subtitle);
 		header.add(titles, BorderLayout.CENTER);
@@ -87,12 +87,12 @@ final class ReadyScreen extends JPanel {
 		this.prepareBody.add(Ui.fieldRow(this.outputField, this.changeOutputButton));
 		this.prepareBody.add(this.summary);
 		this.prepareBody.add(this.packageError);
-		this.prepareCard.add(Ui.heading("Prepare game files"));
+		this.prepareCard.add(Ui.heading("Game files"));
 		this.prepareCard.add(this.prepareBody);
 		this.prepareCard.add(this.preparePlaceholder);
 
-		final JPanel body = new ScrollColumn(16);
-		body.setBorder(BorderFactory.createEmptyBorder(22, 32, 12, 32));
+		final JPanel body = new ScrollColumn(10);
+		body.setBorder(BorderFactory.createEmptyBorder(14, 24, 6, 24));
 		body.add(header);
 		body.add(this.installCard);
 		body.add(this.prepareCard);
@@ -104,8 +104,8 @@ final class ReadyScreen extends JPanel {
 		scroll.getVerticalScrollBar().setUnitIncrement(16);
 		add(scroll, BorderLayout.CENTER);
 
-		final JPanel footer = Ui.column(12);
-		footer.setBorder(BorderFactory.createEmptyBorder(8, 32, 18, 32));
+		final JPanel footer = Ui.column(8);
+		footer.setBorder(BorderFactory.createEmptyBorder(4, 24, 10, 24));
 		final JPanel buttonRow = new JPanel(new BorderLayout());
 		buttonRow.setOpaque(false);
 		buttonRow.add(this.createButton, BorderLayout.EAST);

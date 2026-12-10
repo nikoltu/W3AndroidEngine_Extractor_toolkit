@@ -29,7 +29,7 @@ public final class ScreenshotHarness {
 		final Path zip = Paths.get("C:\\Users\\Player\\Downloads\\w3-data-classic.zip");
 
 		final Path folderOut = Paths.get("C:\\Users\\Player\\Downloads");
-		shoot(out, "1-ready", 720, () -> {
+		shoot(out, "1-ready", 600, () -> {
 			final ReadyScreen ready = new ReadyScreen();
 			ready.showFound(install, "3.0.1.24371", "enUS", "CASC storage");
 			ready.setReforgedAvailable(true, "");
@@ -38,7 +38,7 @@ public final class ScreenshotHarness {
 			ready.setSummary("21 782 files · 2.15 GB · about 48 s · 184 GB free on C:");
 			return ready;
 		}, null);
-		shoot(out, "1a-reforged", 720, () -> {
+		shoot(out, "1a-reforged", 600, () -> {
 			final ReadyScreen ready = new ReadyScreen();
 			ready.showFound(install, "3.0.1.24371", "enUS", "CASC storage");
 			ready.setReforgedAvailable(true, "");
@@ -48,7 +48,7 @@ public final class ScreenshotHarness {
 			ready.setSummary("256 files · 33.14 GB · about 12 min · 184 GB free on C:");
 			return ready;
 		}, null);
-		shoot(out, "1b-mpq", 720, () -> {
+		shoot(out, "1b-mpq", 600, () -> {
 			final ReadyScreen ready = new ReadyScreen();
 			ready.showFound(Paths.get("D:\\Games\\Warcraft III 1.27"), "1.27.1.7085", "esES", "MPQ archives");
 			ready.setReforgedAvailable(false, "Needs Warcraft III 1.31 or newer. This game keeps its files in MPQ "
@@ -59,7 +59,7 @@ public final class ScreenshotHarness {
 			ready.setSummary("17 216 files · 1.14 GB · about 1 min · 184 GB free on C:");
 			return ready;
 		}, null);
-		shoot(out, "1c-not-found", 720, () -> {
+		shoot(out, "1c-not-found", 600, () -> {
 			final ReadyScreen ready = new ReadyScreen();
 			ready.showInstallProblem(Paths.get("E:\\Games\\Downloads"),
 					"This folder has neither .build.info nor war3.mpq. Pick the Warcraft III folder: the one with Data "
@@ -67,19 +67,19 @@ public final class ScreenshotHarness {
 					true);
 			return ready;
 		}, null);
-		final Progress progress = new Progress(1_900_000_000L, 21181, false);
+		final Progress progress = new Progress(2_308_000_000L, 21782, false);
 		progress.setPhase(Progress.Phase.COPY);
 		for (int i = 0; i < 11600; i++) {
 			progress.fileCopied(88_000);
 		}
 		progress.setCurrentFile("war3.w3mod\\sound\\units\\human\\footman\\footmanyes2.ogg");
-		shoot(out, "2-working", 720, () -> {
+		shoot(out, "2-working", 600, () -> {
 			final WorkingScreen working = new WorkingScreen();
 			working.reset(false);
 			working.update(progress, 20_000, 58_000_000);
 			return working;
 		}, null);
-		shoot(out, "2a-confirm", 720, () -> {
+		shoot(out, "2a-confirm", 600, () -> {
 			final WorkingScreen working = new WorkingScreen();
 			working.reset(false);
 			working.update(progress, 20_000, 58_000_000);
@@ -89,19 +89,19 @@ public final class ScreenshotHarness {
 						+ "time.",
 				"Keep going", "Stop and delete", () -> {
 				}));
-		shoot(out, "3-done", 720, () -> {
+		shoot(out, "3-done", 600, () -> {
 			final DoneScreen done = new DoneScreen(AppLog.open(false));
 			done.show(new Packer.Outcome(List.of(zip), List.of(), 21782, 2_308_000_000L, null, true));
 			done.pinDevice(com.nikoltu.w3prep.Adb.parseDevices("R52T1234ABC device model:SM_S908B").get(0));
 			return done;
 		}, null);
-		shoot(out, "3a-done-reforged", 720, () -> {
+		shoot(out, "3a-done-reforged", 600, () -> {
 			final DoneScreen done = new DoneScreen(AppLog.open(false));
 			done.showCopy(folderOut.resolve("Warcraft III"), 256, 35_586_915_693L);
 			done.pinDevice(com.nikoltu.w3prep.Adb.parseDevices("R52T1234ABC device model:SM_S908B").get(0));
 			return done;
 		}, null);
-		shoot(out, "2b-failed", 720, () -> {
+		shoot(out, "2b-failed", 600, () -> {
 			final FailedScreen failed = new FailedScreen();
 			failed.showReadFailures(List.of(new ReadFailure("units/orc/grunt/grunt.mdx", "content does not match the install"),
 					new ReadFailure("sound/music/mp3music/orc1.mp3", "data missing from storage"),
@@ -183,7 +183,7 @@ public final class ScreenshotHarness {
 			final JPanel content = new SkyPanel(new java.awt.BorderLayout());
 			content.add(screen);
 			frame.setContentPane(content);
-			frame.setSize(800, height);
+			frame.setSize(760, height);
 			frame.setVisible(true);
 			frame.getRootPane().setFocusable(true);
 			frame.getRootPane().requestFocusInWindow();
@@ -194,7 +194,17 @@ public final class ScreenshotHarness {
 		});
 		Thread.sleep(300);
 		SwingUtilities.invokeAndWait(() -> holder[0].getContentPane().revalidate());
-		Thread.sleep(500);
+		Thread.sleep(300);
+		// As the app does: the window takes the height its screen needs.
+		for (int pass = 0; pass < 2; pass++) {
+			SwingUtilities.invokeAndWait(() -> {
+				final JFrame frame = holder[0];
+				final int chrome = frame.getHeight() - frame.getContentPane().getHeight();
+				frame.setSize(frame.getWidth(), frame.getContentPane().getComponent(0).getPreferredSize().height + chrome);
+				frame.validate();
+			});
+			Thread.sleep(300);
+		}
 		SwingUtilities.invokeAndWait(() -> {
 			final JFrame frame = holder[0];
 			final java.awt.Container root = frame.getRootPane();
