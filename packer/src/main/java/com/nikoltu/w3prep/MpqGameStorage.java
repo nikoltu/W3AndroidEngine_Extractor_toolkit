@@ -29,6 +29,8 @@ public final class MpqGameStorage implements GameStorage {
 	private final String locale;
 	/** A loose map's storage path to its folder and file name. */
 	private final Map<String, LooseFile> looseMaps = new HashMap<>();
+	/** Files the archives lack that come from the game's programs, by storage path. */
+	private final Map<String, byte[]> madeFiles = new HashMap<>();
 
 	private MpqGameStorage(final OldInstall install, final String version) {
 		this.install = install;
@@ -74,6 +76,12 @@ public final class MpqGameStorage implements GameStorage {
 		final List<StorageEntry> entries = new ArrayList<>();
 		for (final OldInstall.OldFile file : this.install.listFiles().values()) {
 			entries.add(new StorageEntry(PackPlanner.ROOT + "\\" + file.getName(), file.getSize(), true));
+		}
+		this.madeFiles.clear();
+		for (final Map.Entry<String, byte[]> made : EditionIcons.missing(this.install).entrySet()) {
+			final String path = PackPlanner.ROOT + "\\" + made.getKey();
+			this.madeFiles.put(path, made.getValue());
+			entries.add(new StorageEntry(path, made.getValue().length, true));
 		}
 		this.looseMaps.clear();
 		final FolderAccess.Child maps = this.install.getAccess().child("maps");
@@ -122,6 +130,10 @@ public final class MpqGameStorage implements GameStorage {
 		final LooseFile map = this.looseMaps.get(path);
 		if (map != null) {
 			return readAll(map.folder, map.name);
+		}
+		final byte[] made = this.madeFiles.get(path);
+		if (made != null) {
+			return made.clone();
 		}
 		if (!path.startsWith(PackPlanner.ROOT + "\\")) {
 			throw new IOException("not in the file list");
