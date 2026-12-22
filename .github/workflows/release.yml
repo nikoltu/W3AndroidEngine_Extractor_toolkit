@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -18,13 +18,16 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Fetch Gradle
         shell: bash
         run: for i in 1 2 3; do ./gradlew --version --no-daemon && exit 0; sleep 30; done; exit 1
@@ -39,24 +42,37 @@ jobs:
       - name: Universal jar
         if: runner.os == 'Linux'
         run: ./gradlew allJar --no-daemon
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: package-${{ runner.os }}
           path: |
             build/distributions/Reforged-Extractor-*
             build/distributions/*-all.jar
+          retention-days: 7
 
   release:
     needs: package
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: source
-      - uses: actions/download-artifact@v7
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           path: dist
           merge-multiple: true
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/Reforged-Extractor-*
+            dist/*-all.jar
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,7 +93,7 @@ jobs:
 
           The tool prepares your own game install for Warsmash: **Classic** makes \`w3-data-classic.zip\`, **Reforged / DE** (1.31 and newer) copies the game's \`Warcraft III\` folder. Copy the result into the device's Download folder, then in the Warsmash launcher tap **Import file** (the ZIP, don't unpack it) or **Choose folder** (the copied folder). See the README for the steps.
 
-          Checksums are in \`SHA256SUMS.txt\`.
+          Checksums are in \`SHA256SUMS.txt\`. Each file carries a GitHub build provenance attestation: \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`.
 
           For use with your own legal copy only. Do not share the extracted files. Contains code only, no game files.
           NOTES

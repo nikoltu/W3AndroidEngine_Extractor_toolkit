@@ -3,12 +3,19 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['w3-packer-*']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml']
   pull_request:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -17,21 +24,57 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Fetch Gradle
         shell: bash
         run: for i in 1 2 3; do ./gradlew --version --no-daemon && exit 0; sleep 30; done; exit 1
       - name: Test and package
-        run: ./gradlew test distArchive allJar --no-daemon
-      - uses: actions/upload-artifact@v6
+        run: ./gradlew test distArchive --no-daemon
+      - name: Universal jar
+        if: runner.os == 'Linux'
+        run: ./gradlew allJar --no-daemon
+      - name: Keep test reports
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: test-reports-${{ runner.os }}
+          path: build/reports/tests/
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: Reforged-Extractor-${{ runner.os }}
           path: |
             build/distributions/Reforged-Extractor-*
             build/distributions/*-all.jar
+          retention-days: 7
+
+  # The engine takes w3-packer from JitPack, which builds it with Java 17 as jitpack.yml says; this does the same.
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      - name: Check tag matches the library version
+        if: startsWith(github.ref, 'refs/tags/w3-packer-')
+        shell: bash
+        run: |
+          version=$(sed -n "s/^def libraryVersion = '\(.*\)'/\1/p" packer/build.gradle)
+          test "w3-packer-$version" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} does not match version $version"; exit 1; }
+      - name: Publish locally as JitPack does
+        run: ./gradlew :packer:publishToMavenLocal --no-daemon
