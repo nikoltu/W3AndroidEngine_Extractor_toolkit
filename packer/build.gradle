@@ -4,7 +4,7 @@ plugins {
 }
 
 // The library's own version: the engine pins it, the extractor app ships it.
-def libraryVersion = '0.2.1'
+def libraryVersion = '0.2.2'
 
 group = 'com.nikoltu'
 version = libraryVersion
